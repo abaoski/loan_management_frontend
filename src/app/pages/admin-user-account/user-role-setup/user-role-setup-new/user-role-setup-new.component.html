@@ -1,0 +1,66 @@
+<div class="card flex flex-col">
+    <div class="flex justify-between items-center border-b pb-2 mb-[2vh]">
+        <div class="font-semibold text-xl">{{ title }} - {{ mode | capitalize }}</div>
+        <button pButton *ngIf="mode === 'new'" icon="pi pi-arrow-left" class="p-button-primary" (click)="onNavigateBack()"></button>
+    </div>
+
+    <form [formGroup]="form">
+        <div class="flex justify-end mb-[2vh] gap-2">
+            <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-primary" (click)="onReset()"></button>
+            <button pButton type="button" label="Submit" icon="pi pi-check" class="p-button-primary" (click)="onSubmit()"></button>
+        </div>
+
+        <div *ngIf="mode !== 'manage'">
+            <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+                <div class="flex flex-wrap gap-2 w-full">
+                    <label for="firstname2" class="font-medium">Code</label>
+                    <input pInputText id="firstname2" formControlName="code" type="text" class="p-inputtext w-full" />
+                </div>
+                <div class="flex flex-wrap gap-2 w-full">
+                    <label for="lastname2" class="font-medium">Role Name</label>
+                    <input pInputText id="lastname2" formControlName="name" type="text" class="p-inputtext w-full" />
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+                <div class="flex flex-wrap gap-2 w-full">
+                    <label for="zip" class="font-medium">Description</label>
+                    <input pInputText id="zip" formControlName="description" type="text" class="p-inputtext w-full" />
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div *ngIf="mode !== 'edit'">
+        <div class="flex justify-end items-center pb-2 mb-[2vh] mt-[2vh]">
+            <button pButton icon="pi pi-plus" label="Form" class="p-button-primary" (click)="onForm()"></button>
+        </div>
+
+        <div class="table-container flex-grow overflow-auto mt-[2vh]">
+            <p-table #dt [value]="tblDData" [(selection)]="tblDSelect" dataKey="id" [scrollable]="true" scrollHeight="20vh" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th *ngFor="let col of tblDColumns" pFrozenColumn [frozen]="col.columnDef === 'actions'" alignFrozen="right" style="min-width: 150px">
+                            {{ col.header }}
+                        </th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-rowData>
+                    <tr>
+                        <td *ngFor="let col of tblDColumns" pFrozenColumn [frozen]="col.columnDef === 'actions'" alignFrozen="right" style="min-width: 150px">
+                            <ng-container *ngIf="col.columnDef === 'actions'; else defaultColumn">
+                                <button pButton icon="pi pi-trash" class="p-button-sm p-button-danger" (click)="onDelete(rowData)"></button>
+                            </ng-container>
+                            <ng-template #defaultColumn>
+                                {{ rowData[col.columnDef] }}
+                            </ng-template>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+    <p-confirmDialog></p-confirmDialog>
+    <p-toast position="bottom-center"></p-toast>
+</div>

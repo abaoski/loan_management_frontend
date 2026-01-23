@@ -1,0 +1,38 @@
+<div class="card flex flex-col">
+    <div class="flex justify-between items-center border-b pb-2 mb-[2vh]">
+        <div class="text-lg font-semibold">{{ title }} - List</div>
+        <button pButton icon="pi pi-plus" class="p-button-primary" (click)="onCreate()"></button>
+    </div>
+
+    <div *ngIf="fetching">
+        <p-progressBar mode="indeterminate" class="w-3/4 h-1 rounded-full"></p-progressBar>
+    </div>
+
+    <div class="table-container mt-[2vh]">
+        <p-table #dt [value]="tblDData" [(selection)]="tblDSelect" dataKey="id" [scrollable]="true" scrollHeight="50vh" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th *ngFor="let col of tblDColumns" pFrozenColumn [frozen]="col.columnDef === 'actions'" alignFrozen="right" style="min-width: 150px">
+                        {{ col.header }}
+                    </th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-rowData>
+                <tr>
+                    <td *ngFor="let col of tblDColumns" pFrozenColumn [frozen]="col.columnDef === 'actions'" alignFrozen="right" style="min-width: 150px">
+                        <ng-container *ngIf="col.columnDef === 'actions'; else defaultColumn">
+                            <p-button icon="pi pi-pencil" (onClick)="onEdit(rowData)" size="small" class="mr-2"> </p-button>
+
+                            <p-button icon="pi pi-sliders-h" (onClick)="onManageAvailbleForm(rowData)" size="small" class="mr-2"></p-button>
+                            <button pButton icon="pi pi-trash" class="p-button-sm p-button-danger" (click)="onDelete(rowData)"></button>
+                        </ng-container>
+                        <ng-template #defaultColumn> {{ col.cell(rowData) }} </ng-template>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>
+<p-confirmDialog></p-confirmDialog>
+<p-toast position="bottom-center"></p-toast>

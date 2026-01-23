@@ -1,0 +1,86 @@
+<div class="card flex flex-col">
+    <div class="flex justify-between items-center border-b pb-2 mb-[2vh]">
+        <div class="font-semibold text-xl">{{ title }} - {{ mode | capitalize }}</div>
+        <button pButton *ngIf="mode === 'new'" icon="pi pi-arrow-left" class="p-button-primary" (click)="onNavigateBack()"></button>
+    </div>
+
+    <form [formGroup]="form">
+        <div class="flex justify-end mb-[2vh] gap-2">
+            <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-primary" (click)="onReset()"></button>
+            <button pButton type="button" label="Submit" icon="pi pi-check" class="p-button-primary" (click)="onSubmit()"></button>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="firstname1" class="font-medium">Code</label>
+                <input pInputText id="firstname1" formControlName="code" type="text" class="p-inputtext w-full" />
+            </div>
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="lastname1" class="font-medium">Name</label>
+                <input pInputText id="lastname1" formControlName="name" type="text" class="p-inputtext w-full" />
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="firstname2" class="font-medium">Username</label>
+                <input pInputText id="firstname2" type="text" formControlName="username" class="p-inputtext w-full" />
+            </div>
+            <div *ngIf="mode === 'new'" class="flex flex-col gap-2 w-full relative">
+                <label for="password" class="font-medium">Password</label>
+                <div class="relative w-full">
+                    <input pInputText id="password" type="password" formControlName="password" class="p-inputtext w-full pr-10" />
+                    <i class="pi pi-pencil absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 cursor-pointer" (click)="onSetPassword()"> </i>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="zip" class="font-medium">Description</label>
+                <input pInputText id="zip" type="text" formControlName="description" class="p-inputtext w-full" />
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+            <div class="flex flex-col gap-2 w-full">
+                <label for="firstname2" class="font-medium">Type</label>
+                <p-dropdown [options]="typeOptions" formControlName="type" optionLabel="label" optionValue="value" placeholder="Select Type" class="w-full"> </p-dropdown>
+            </div>
+            <!-- <div class="flex flex-wrap gap-2 w-full">
+                <label for="lastname2" class="font-medium">Level</label>
+                <input pInputText id="lastname2" type="text" formControlName="level" class="p-inputtext w-full" />
+            </div> -->
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="zip" class="font-medium">Role</label>
+                <p-select [options]="roleModel" formControlName="userrole" optionLabel="label" optionValue="value" placeholder="Select Role" class="w-full"> </p-select>
+            </div>
+        </div>
+    </form>
+</div>
+<p-confirmDialog key="passwordKey">
+    <ng-template pTemplate="message">
+        <form [formGroup]="password">
+            <div class="flex flex-col w-[50vh] h-[20vh] gap-2">
+                <div class="flex flex-col md:flex-col gap-6 mb-[2vh]">
+                    <div class="flex flex-wrap gap-2 w-full">
+                        <label for="firstname" class="font-medium">Password</label>
+                        <input pInputText id="firstname" type="text" class="p-inputtext w-full" formControlName="password" />
+                    </div>
+                    <div class="flex flex-col gap-2 w-full">
+                        <label for="password1" class="font-medium">Confirm Password</label>
+                        <div class="relative w-full">
+                            <input pInputText id="password1" type="text" class="p-inputtext w-full pr-10" formControlName="confirmPassword" />
+                        </div>
+                    </div>
+                    <button pButton type="button" label="Save" icon="pi pi-check" class="p-button-primary mt-2" (click)="onSavePassword()"></button>
+                </div>
+            </div>
+        </form>
+    </ng-template>
+</p-confirmDialog>
+<p-confirmDialog></p-confirmDialog>
+<p-toast position="bottom-center"></p-toast>

@@ -1,0 +1,8 @@
+:host ::ng-deep p-progressBar .p-progressbar {
+    height: 5px !important;
+}
+
+:host ::ng-deep .p-datatable-thead > tr > th {
+    background-color: lightgrey;
+    color: #333;
+}

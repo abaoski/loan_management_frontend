@@ -1,0 +1,73 @@
+<div class="card">
+    <div class="text-end pb-4">
+        <p-button icon="pi pi-external-link" label="Export" (click)="dt.exportCSV()" />
+    </div>
+    <p-table #dt [columns]="cols" [value]="business_application" selectionMode="multiple" [(selection)]="selectedProducts" [scrollable]="true" [exportHeader]="'customExportHeader'" [tableStyle]="{ 'min-width': '50rem' }">
+        <ng-template #header let-columns>
+            <tr>
+                <th *ngFor="let col of columns" [ngClass]="col.class">
+                    {{ col.header }}
+                </th>
+                <th class="col-action text-xs th-bg" style="min-width: 300px; border-left: 1px solid #dee2e6; background-color: #d3d3d3" pFrozenColumn [frozen]="true" alignFrozen="right">Action</th>
+                <!-- manual action column -->
+            </tr>
+        </ng-template>
+
+        <ng-template #body let-rowData let-columns="columns">
+            <tr [pSelectableRow]="rowData">
+                <td *ngFor="let col of columns" [hidden]="col.field === 'action'" class="text-xs">
+                    {{ rowData[col.field] }}
+                </td>
+                <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 300px; border-left: 1px solid #dee2e6; vertical-align: top; text-align: left">
+                    <!-- View Details -->
+                    <p-button icon="pi pi-search" (click)="onViewDetails(rowData)" size="small" class="mr-2" [pTooltip]="detailsTooltip" tooltipPosition="left"></p-button>
+                    <ng-template #detailsTooltip>
+                        <div class="flex items-center">
+                            <span class="text-xs">View Details</span>
+                        </div>
+                    </ng-template>
+
+                    <!-- View Business Assessment -->
+                    <p-button icon="pi pi-file" (click)="onViewAssessment(rowData)" size="small" class="mr-2" [pTooltip]="assessmentTooltip" tooltipPosition="left"></p-button>
+                    <ng-template #assessmentTooltip>
+                        <div class="flex items-center">
+                            <span class="text-xs">View Business Assessment</span>
+                        </div>
+                    </ng-template>
+
+                    <!-- View Attached Files -->
+                    <p-button icon="pi pi-paperclip" (click)="onViewAttachments(rowData)" size="small" class="mr-2" [pTooltip]="attachmentsTooltip" tooltipPosition="left"></p-button>
+                    <ng-template #attachmentsTooltip>
+                        <div class="flex items-center">
+                            <span class="text-xs">View Attached Files</span>
+                        </div>
+                    </ng-template>
+
+                    <!-- View Business Findings -->
+                    <p-button icon="pi pi-clipboard" (click)="onViewFindings(rowData)" size="small" class="mr-2" [pTooltip]="findingsTooltip" tooltipPosition="left"></p-button>
+                    <ng-template #findingsTooltip>
+                        <div class="flex items-center">
+                            <span class="text-xs">View Business Findings</span>
+                        </div>
+                    </ng-template>
+
+                    <!-- View Notice to Comply -->
+                    <p-button icon="pi pi-exclamation-circle" (click)="onViewNotice(rowData)" size="small" class="mr-2" [pTooltip]="noticeTooltip" tooltipPosition="left"></p-button>
+                    <ng-template #noticeTooltip>
+                        <div class="flex items-center">
+                            <span class="text-xs">View Notice to Comply</span>
+                        </div>
+                    </ng-template>
+
+                    <!-- View Remarks -->
+                    <p-button icon="pi pi-comment" (click)="onViewRemarks(rowData)" size="small" [pTooltip]="remarksTooltip" tooltipPosition="left"></p-button>
+                    <ng-template #remarksTooltip>
+                        <div class="flex items-center">
+                            <span class="text-xs">View Remarks</span>
+                        </div>
+                    </ng-template>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

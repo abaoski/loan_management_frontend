@@ -1,0 +1,49 @@
+<div class="bg-white rounded-xl p-4 h-[55vh] flex flex-col">
+    <div class="flex justify-between items-center border-b pb-2 mb-[2vh]">
+        <div class="text-lg font-semibold">Available Forms - List</div>
+    </div>
+
+    <div *ngIf="fetching">
+        <p-progressBar mode="indeterminate" class="w-3/4 h-1 rounded-full"></p-progressBar>
+    </div>
+
+    <div class="table-container flex-grow mt-[2vh]">
+        <p-table #dt [value]="tblDData" [(selection)]="tblDSelect" dataKey="id" [scrollable]="true" scrollHeight="30vh" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th style="width: 40px">
+                        <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                    </th>
+                    <th *ngFor="let col of tblDColumns" style="min-width: 150px">
+                        {{ col.header }}
+                    </th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-rowData>
+                <tr [pSelectableRow]="rowData">
+                    <td>
+                        <p-tableCheckbox [value]="rowData"></p-tableCheckbox>
+                    </td>
+                    <td *ngFor="let col of tblDColumns" style="min-width: 150px">
+                        <ng-container *ngIf="col.columnDef === 'actions'; else defaultColumn">
+                            <button pButton icon="pi pi-pencil" class="p-button-sm p-button-success mr-2" (click)="onEdit(rowData)"></button>
+                            <button pButton icon="pi pi-trash" class="p-button-sm p-button-danger" (click)="onDelete(rowData)"></button>
+                        </ng-container>
+                        <ng-template #defaultColumn>
+                            {{ rowData[col.columnDef] }}
+                        </ng-template>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <div class="flex justify-end">
+        <button *ngIf="mode === 'list'" pButton label="Select & Close" class="p-button-primary" (click)="confirmSelection()"></button>
+        <button *ngIf="mode === 'manage'" pButton label="Select & Close" class="p-button-primary" (click)="confirmSelection()"></button>
+    </div>
+</div>
+
+<p-confirmDialog></p-confirmDialog>
+<p-toast position="bottom-center"></p-toast>

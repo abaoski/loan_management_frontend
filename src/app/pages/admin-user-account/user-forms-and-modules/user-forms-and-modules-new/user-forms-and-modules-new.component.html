@@ -1,0 +1,44 @@
+<div class="card flex flex-col">
+    <div class="flex justify-between items-center border-b pb-2 mb-[2vh]">
+        <div class="font-semibold text-xl">{{ title }} - {{ mode | capitalize }}</div>
+        <button pButton *ngIf="mode === 'new'" icon="pi pi-arrow-left" class="p-button-primary" (click)="onNavigateBack()"></button>
+    </div>
+
+    <form [formGroup]="form">
+        <div class="flex justify-end mb-[2vh] gap-2">
+            <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-primary" (click)="onReset()"></button>
+            <button pButton type="button" label="Submit" icon="pi pi-check" class="p-button-primary" (click)="onSubmit()"></button>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="firstname2" class="font-medium">Code</label>
+                <input pInputText id="firstname2" formControlName="code" type="text" class="p-inputtext w-full" />
+            </div>
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="lastname2" class="font-medium">Name</label>
+                <input pInputText id="lastname2" formControlName="name" type="text" class="p-inputtext w-full" />
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="firstname2" class="font-medium">Parent Form</label>
+                <input pInputText id="firstname2" formControlName="parent_form" type="text" class="p-inputtext w-full" />
+            </div>
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="lastname2" class="font-medium">Form</label>
+                <input pInputText id="lastname2" formControlName="form" type="text" class="p-inputtext w-full" />
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-[2vh]">
+            <div class="flex flex-wrap gap-2 w-full">
+                <label for="zip" class="font-medium">Description</label>
+                <input pInputText id="zip" formControlName="description" type="text" class="p-inputtext w-full" />
+            </div>
+        </div>
+    </form>
+</div>
+<p-confirmDialog></p-confirmDialog>
+<p-toast position="bottom-center"></p-toast>

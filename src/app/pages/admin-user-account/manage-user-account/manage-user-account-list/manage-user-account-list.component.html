@@ -1,0 +1,58 @@
+<div class="card flex flex-col">
+    <div class="flex justify-between items-center border-b pb-2 mb-[2vh]">
+        <div class="text-lg font-semibold">{{ title }} - List</div>
+        <button pButton icon="pi pi-plus" class="p-button-primary" (click)="onCreate()"></button>
+    </div>
+
+    <div *ngIf="fetching">
+        <p-progressBar mode="indeterminate" class="w-3/4 h-1 rounded-full"></p-progressBar>
+    </div>
+
+    <div class="table-container mt-[2vh]">
+        <p-table #dt [value]="tblDData" [(selection)]="tblDSelect" dataKey="id" [scrollable]="true" scrollHeight="50vh" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th *ngFor="let col of tblDColumns" pFrozenColumn [frozen]="col.columnDef === 'actions'" alignFrozen="right" style="min-width: 150px">
+                        {{ col.header }}
+                    </th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-rowData>
+                <tr>
+                    <td *ngFor="let col of tblDColumns" pFrozenColumn [frozen]="col.columnDef === 'actions'" alignFrozen="right" style="min-width: 150px">
+                        <ng-container *ngIf="col.columnDef === 'actions'; else defaultColumn">
+                            <button pButton icon="pi pi-user-edit" class="p-button-sm p-button-success mr-2" (click)="onEdit(rowData)"></button>
+                            <button pButton icon="pi pi-key" class="p-button-sm p-button-success" (click)="onDelete(rowData)"></button>
+                        </ng-container>
+                        <ng-template #defaultColumn>
+                            {{ col.cell(rowData) }}
+                        </ng-template>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>
+<p-confirmDialog key="passwordKey">
+    <ng-template pTemplate="message">
+        <form [formGroup]="password">
+            <div class="flex flex-col w-[50vh] h-[20vh] gap-2">
+                <div class="flex flex-col md:flex-col gap-6 mb-[2vh]">
+                    <div class="flex flex-wrap gap-2 w-full">
+                        <label for="firstname" class="font-medium">Password</label>
+                        <input pInputText id="firstname" type="text" class="p-inputtext w-full" formControlName="password" />
+                    </div>
+                    <div class="flex flex-col gap-2 w-full">
+                        <label for="password1" class="font-medium">Confirm Password</label>
+                        <div class="relative w-full">
+                            <input pInputText id="password1" type="text" class="p-inputtext w-full pr-10" formControlName="confirmPassword" />
+                        </div>
+                    </div>
+                    <button pButton type="button" label="Save" icon="pi pi-check" class="p-button-primary mt-2" (click)="onSavePassword()"></button>
+                </div>
+            </div>
+        </form>
+    </ng-template>
+</p-confirmDialog>
+<p-toast position="bottom-center"></p-toast>
