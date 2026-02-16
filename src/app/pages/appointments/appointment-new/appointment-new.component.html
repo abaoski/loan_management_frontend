@@ -1,0 +1,232 @@
+<form [formGroup]="appointmentForm" class="appointment-form">
+  <div class="card">
+    <!-- Header -->
+    <div class="card-header">
+      <div>
+        <h2 class="title">
+          {{ mode === 'create' ? 'Schedule Appointment' : mode === 'reschedule' ? 'Reschedule Appointment' : 'Edit Appointment' }}
+        </h2>
+        <p class="subtitle">Fill out the details below. Fields marked required must be completed.</p>
+      </div>
+
+      <span class="chip" *ngIf="mode !== 'create'">
+        <i class="pi pi-info-circle"></i>
+        ID: {{ appointmentForm.get('appointmentId')?.value || '—' }}
+      </span>
+    </div>
+
+    <!-- Form Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Left -->
+      <div class="section">
+        <div class="section-title">
+          <i class="pi pi-user"></i>
+          Donor Information
+        </div>
+
+        <!-- Appointment ID -->
+        <div *ngIf="mode !== 'create'" class="field">
+          <label for="appointmentId" class="label">Appointment ID</label>
+          <input pInputText id="appointmentId" formControlName="appointmentId" class="w-full" readonly />
+        </div>
+
+        <!-- Donor ID -->
+        <div class="field">
+          <div class="label-row">
+            <label for="donorId" class="label">Donor ID</label>
+            <span class="req">Required</span>
+          </div>
+
+          <input
+            pInputText
+            id="donorId"
+            formControlName="donorId"
+            placeholder="e.g. DNR-10293"
+            class="w-full control"
+            [class.p-invalid]="isFieldInvalid('donorId')"
+          />
+          <small *ngIf="isFieldInvalid('donorId')" class="err">
+            <i class="pi pi-exclamation-circle"></i> {{ getFieldError('donorId') }}
+          </small>
+        </div>
+
+        <!-- Donor Name -->
+        <div class="field">
+          <div class="label-row">
+            <label for="donorName" class="label">Donor Name</label>
+            <span class="req">Required</span>
+          </div>
+
+          <input
+            pInputText
+            id="donorName"
+            formControlName="donorName"
+            placeholder="e.g. Juan Dela Cruz"
+            class="w-full control"
+            [class.p-invalid]="isFieldInvalid('donorName')"
+          />
+          <small *ngIf="isFieldInvalid('donorName')" class="err">
+            <i class="pi pi-exclamation-circle"></i> {{ getFieldError('donorName') }}
+          </small>
+        </div>
+
+        <!-- Appointment Type -->
+        <div class="field">
+          <div class="label-row">
+            <label for="appointmentType" class="label">Appointment Type</label>
+            <span class="req">Required</span>
+          </div>
+
+          <p-dropdown
+            id="appointmentType"
+            formControlName="appointmentType"
+            [options]="appointmentTypes"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select appointment type"
+            styleClass="w-full control"
+            [class.p-invalid]="isFieldInvalid('appointmentType')"
+          ></p-dropdown>
+
+          <small *ngIf="isFieldInvalid('appointmentType')" class="err">
+            <i class="pi pi-exclamation-circle"></i> {{ getFieldError('appointmentType') }}
+          </small>
+        </div>
+
+        <!-- First time -->
+        <div class="flex items-center gap-3 mt-2">
+          <p-checkbox id="isFirstTime" formControlName="isFirstTime" [binary]="true"></p-checkbox>
+          <label for="isFirstTime" class="label mb-0">First time donor</label>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div class="section">
+        <div class="section-title">
+          <i class="pi pi-calendar"></i>
+          Schedule
+        </div>
+
+        <!-- Date -->
+        <div class="field">
+          <div class="label-row">
+            <label for="date" class="label">Date</label>
+            <span class="req">Required</span>
+          </div>
+
+          <p-calendar
+            id="date"
+            formControlName="date"
+            [showIcon]="true"
+            [minDate]="minDate"
+            dateFormat="mm/dd/yy"
+            placeholder="Select date"
+            styleClass="w-full control"
+            [class.p-invalid]="isFieldInvalid('date')"
+          ></p-calendar>
+
+          <small *ngIf="isFieldInvalid('date')" class="err">
+            <i class="pi pi-exclamation-circle"></i> {{ getFieldError('date') }}
+          </small>
+        </div>
+
+        <!-- Start Time -->
+        <div class="field">
+          <div class="label-row">
+            <label for="startTime" class="label">Start Time</label>
+            <span class="req">Required</span>
+          </div>
+
+          <p-dropdown
+            id="startTime"
+            formControlName="startTime"
+            [options]="timeSlots"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select start time"
+            styleClass="w-full control"
+            [class.p-invalid]="isFieldInvalid('startTime')"
+          ></p-dropdown>
+
+          <small *ngIf="isFieldInvalid('startTime')" class="err">
+            <i class="pi pi-exclamation-circle"></i> {{ getFieldError('startTime') }}
+          </small>
+        </div>
+
+        <!-- End Time -->
+        <div class="field">
+          <div class="label-row">
+            <label for="endTime" class="label">End Time</label>
+            <span class="req">Required</span>
+          </div>
+
+          <p-dropdown
+            id="endTime"
+            formControlName="endTime"
+            [options]="timeSlots"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select end time"
+            styleClass="w-full control"
+            [class.p-invalid]="isFieldInvalid('endTime')"
+          ></p-dropdown>
+
+          <small *ngIf="isFieldInvalid('endTime')" class="err">
+            <i class="pi pi-exclamation-circle"></i> {{ getFieldError('endTime') }}
+          </small>
+        </div>
+
+        <!-- Status -->
+        <div *ngIf="mode !== 'create'" class="field">
+          <label for="status" class="label">Status</label>
+          <input pInputText id="status" formControlName="status" class="w-full control" readonly />
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="section mt-6">
+      <div class="section-title">
+        <i class="pi pi-file-edit"></i>
+        Notes
+      </div>
+
+      <div class="field">
+        <label for="notes" class="label">Additional Notes</label>
+        <textarea
+          pInputTextarea
+          id="notes"
+          formControlName="notes"
+          placeholder="Add any additional notes..."
+          rows="4"
+          class="w-full control"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button
+        pButton
+        label="Cancel"
+        icon="pi pi-times"
+        class="p-button-outlined"
+        (click)="onCancel()"
+        type="button"
+      ></button>
+
+      <button
+        pButton
+        [label]="mode === 'create'
+          ? 'Schedule Appointment'
+          : mode === 'reschedule'
+            ? 'Reschedule'
+            : 'Save Changes'"
+        icon="pi pi-check"
+        class="p-button-primary"
+        (click)="onSave()"
+        type="button"
+      ></button>
+    </div>
+  </div>
+</form>

@@ -1,13 +1,22 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import {
+    Component,
+    OnInit
+} from '@angular/core';
+import {
+    ActivatedRoute,
+    Router,
+    RouterModule
+} from '@angular/router';
+
 import { MenuItem } from 'primeng/api';
-import { AppMenuitem } from '../app.menuitem';
 import { PanelMenuModule } from 'primeng/panelmenu';
-import { BaseMainComponent } from '../../base/base-main.component';
-import { User } from '../../../interface/user/user';
+
 import { LoginApiService } from '../../../api/login/login.api.service';
 import { UserTypes } from '../../../enums/user-types';
+import { User } from '../../../interface/user/user';
+import { BaseMainComponent } from '../../base/base-main.component';
+import { AppMenuitem } from '../app.menuitem';
 
 @Component({
     selector: 'app-menu',
@@ -60,7 +69,12 @@ export class AppMenu extends BaseMainComponent implements OnInit {
             {
                 label: 'General Settings',
                 items: [{ label: 'Sample', icon: 'pi pi-fw pi-cog', routerLink: ['/general-settings/sample'], visible: this.fnValidRouteValidator('Sample') }].filter((item) => item.visible)
-            }
+            },
+            {
+             label: 'Appointments',
+             icon: 'pi pi-calendar',
+             routerLink: ['/appointments']
+}
         ];
 
         this.model = this.model
