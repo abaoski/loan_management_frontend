@@ -1,10 +1,14 @@
-<form [formGroup]="appointmentForm" class="appointment-form">
+<form [formGroup]="appointmentForm" class="appointment-form" (ngSubmit)="onSave()">
   <div class="card">
     <!-- Header -->
     <div class="card-header">
       <div>
         <h2 class="title">
-          {{ mode === 'create' ? 'Schedule Appointment' : mode === 'reschedule' ? 'Reschedule Appointment' : 'Edit Appointment' }}
+          <ng-container [ngSwitch]="mode">
+            <span *ngSwitchCase="'create'">Schedule Appointment</span>
+            <span *ngSwitchCase="'reschedule'">Reschedule Appointment</span>
+            <span *ngSwitchDefault>Edit Appointment</span>
+          </ng-container>
         </h2>
         <p class="subtitle">Fill out the details below. Fields marked required must be completed.</p>
       </div>
@@ -27,7 +31,7 @@
         <!-- Appointment ID -->
         <div *ngIf="mode !== 'create'" class="field">
           <label for="appointmentId" class="label">Appointment ID</label>
-          <input pInputText id="appointmentId" formControlName="appointmentId" class="w-full" readonly />
+          <input pInputText id="appointmentId" formControlName="appointmentId" class="w-full control" readonly />
         </div>
 
         <!-- Donor ID -->
@@ -130,54 +134,65 @@
           </small>
         </div>
 
-        <!-- Start Time -->
-        <div class="field">
-          <div class="label-row">
-            <label for="startTime" class="label">Start Time</label>
-            <span class="req">Required</span>
+        <!-- Start / End Time -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Start Time -->
+          <div class="field">
+            <div class="label-row">
+              <label for="startTime" class="label">Start Time</label>
+              <span class="req">Required</span>
+            </div>
+
+            <p-dropdown
+              id="startTime"
+              formControlName="startTime"
+              [options]="timeSlots"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select start time"
+              styleClass="w-full control"
+              [class.p-invalid]="isFieldInvalid('startTime')"
+            ></p-dropdown>
+
+            <small *ngIf="isFieldInvalid('startTime')" class="err">
+              <i class="pi pi-exclamation-circle"></i> {{ getFieldError('startTime') }}
+            </small>
           </div>
 
-          <p-dropdown
-            id="startTime"
-            formControlName="startTime"
-            [options]="timeSlots"
-            optionLabel="label"
-            optionValue="value"
-            placeholder="Select start time"
-            styleClass="w-full control"
-            [class.p-invalid]="isFieldInvalid('startTime')"
-          ></p-dropdown>
+          <!-- End Time -->
+          <div class="field">
+            <div class="label-row">
+              <label for="endTime" class="label">End Time</label>
+              <span class="req">Required</span>
+            </div>
 
-          <small *ngIf="isFieldInvalid('startTime')" class="err">
-            <i class="pi pi-exclamation-circle"></i> {{ getFieldError('startTime') }}
-          </small>
-        </div>
+            <p-dropdown
+              id="endTime"
+              formControlName="endTime"
+              [options]="endTimeSlots"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select end time"
+              styleClass="w-full control"
+              [class.p-invalid]="isFieldInvalid('endTime')"
+            ></p-dropdown>
 
-        <!-- End Time -->
-        <div class="field">
-          <div class="label-row">
-            <label for="endTime" class="label">End Time</label>
-            <span class="req">Required</span>
+            <small *ngIf="isFieldInvalid('endTime')" class="err">
+              <i class="pi pi-exclamation-circle"></i> {{ getFieldError('endTime') }}
+            </small>
           </div>
-
-          <p-dropdown
-            id="endTime"
-            formControlName="endTime"
-            [options]="timeSlots"
-            optionLabel="label"
-            optionValue="value"
-            placeholder="Select end time"
-            styleClass="w-full control"
-            [class.p-invalid]="isFieldInvalid('endTime')"
-          ></p-dropdown>
-
-          <small *ngIf="isFieldInvalid('endTime')" class="err">
-            <i class="pi pi-exclamation-circle"></i> {{ getFieldError('endTime') }}
-          </small>
         </div>
+
+        <!-- Form-level time range error -->
+        <small
+          *ngIf="appointmentForm.errors?.['timeRange'] && (appointmentForm.touched || appointmentForm.dirty)"
+          class="err mt-1"
+        >
+          <i class="pi pi-exclamation-circle"></i> End time must be after start time.
+        </small>
 
         <!-- Status -->
-        <div *ngIf="mode !== 'create'" class="field">
+        <div *ngIf="mode !== 'create'" class="field mt-3">
           <label for="status" class="label">Status</label>
           <input pInputText id="status" formControlName="status" class="w-full control" readonly />
         </div>
@@ -206,26 +221,15 @@
 
     <!-- Actions -->
     <div class="actions">
-      <button
-        pButton
-        label="Cancel"
-        icon="pi pi-times"
-        class="p-button-outlined"
-        (click)="onCancel()"
-        type="button"
-      ></button>
+      <button pButton label="Cancel" icon="pi pi-times" class="p-button-outlined" type="button" (click)="onCancel()"></button>
 
       <button
         pButton
-        [label]="mode === 'create'
-          ? 'Schedule Appointment'
-          : mode === 'reschedule'
-            ? 'Reschedule'
-            : 'Save Changes'"
+        type="submit"
         icon="pi pi-check"
         class="p-button-primary"
-        (click)="onSave()"
-        type="button"
+        [disabled]="appointmentForm.invalid || isSaving"
+        [label]="mode === 'create' ? 'Schedule Appointment' : mode === 'reschedule' ? 'Reschedule' : 'Save Changes'"
       ></button>
     </div>
   </div>
