@@ -1,12 +1,12 @@
+import { CommonModule } from '@angular/common';
 import {
     Component,
     OnInit
 } from '@angular/core';
 import {
-    AbstractControl,
     FormBuilder,
     FormGroup,
-    ValidationErrors,
+    ReactiveFormsModule,
     Validators
 } from '@angular/forms';
 import {
@@ -14,235 +14,215 @@ import {
     Router
 } from '@angular/router';
 
-type AppointmentMode = 'create' | 'edit' | 'reschedule';
+import { MessageService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
+import { CalendarModule } from 'primeng/calendar';
+import { CheckboxModule } from 'primeng/checkbox';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputTextModule } from 'primeng/inputtext';
 
-type Option<T = any> = { label: string; value: T };
+import { AppointmentApiService } from '../../../api/appointment/appointment.service';
+import { Appointment } from '../../../interface/appointment/appointment';
+
+interface AppointmentType {
+    label: string;
+    value: 'drop-off' | 'pickup' | 'consultation';
+}
+
+interface TimeSlot {
+    label: string;
+    value: string;
+}
 
 @Component({
-  selector: 'app-appointment-new',
-  templateUrl: './appointment-new.component.html',
-  styleUrls: ['./appointment-new.component.scss'], // optional if you have it
+    selector: 'app-appointment-new',
+    standalone: true,
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        ButtonModule,
+        CalendarModule,
+        DropdownModule,
+        InputTextModule,
+        CheckboxModule
+    ],
+    templateUrl: './appointment-new.component.html',
+    styleUrl: './appointment-new.component.scss',
+    providers: [MessageService]
 })
 export class AppointmentNewComponent implements OnInit {
-  // ✅ IMPORTANT: union includes 'reschedule' to fix NG7
-  mode: AppointmentMode = 'create';
+    appointmentForm!: FormGroup;
+    mode: 'create' | 'edit' = 'create';
+    appointmentId?: string;
+    
+    appointmentTypes: AppointmentType[] = [
+        { label: 'Drop-off', value: 'drop-off' },
+        { label: 'Pick-up', value: 'pickup' },
+        { label: 'Consultation', value: 'consultation' }
+    ];
 
-  appointmentForm!: FormGroup;
+    timeSlots: TimeSlot[] = [
+        { label: '8:00 AM', value: '8:00 AM' },
+        { label: '8:30 AM', value: '8:30 AM' },
+        { label: '9:00 AM', value: '9:00 AM' },
+        { label: '9:30 AM', value: '9:30 AM' },
+        { label: '10:00 AM', value: '10:00 AM' },
+        { label: '10:30 AM', value: '10:30 AM' },
+        { label: '11:00 AM', value: '11:00 AM' },
+        { label: '11:30 AM', value: '11:30 AM' },
+        { label: '12:00 PM', value: '12:00 PM' },
+        { label: '12:30 PM', value: '12:30 PM' },
+        { label: '1:00 PM', value: '1:00 PM' },
+        { label: '1:30 PM', value: '1:30 PM' },
+        { label: '2:00 PM', value: '2:00 PM' },
+        { label: '2:30 PM', value: '2:30 PM' },
+        { label: '3:00 PM', value: '3:00 PM' },
+        { label: '3:30 PM', value: '3:30 PM' },
+        { label: '4:00 PM', value: '4:00 PM' },
+        { label: '4:30 PM', value: '4:30 PM' },
+        { label: '5:00 PM', value: '5:00 PM' }
+    ];
 
-  isSaving = false;
+    minDate: Date = new Date();
 
-  minDate = new Date();
+    constructor(
+        private fb: FormBuilder,
+        private router: Router,
+        private route: ActivatedRoute,
+        private appointmentService: AppointmentApiService,
+        private messageService: MessageService
+    ) {}
 
-  appointmentTypes: Option<string>[] = [
-    { label: 'Whole Blood', value: 'whole_blood' },
-    { label: 'Platelets', value: 'platelets' },
-    { label: 'Plasma', value: 'plasma' },
-  ];
-
-  timeSlots: Option<string>[] = this.buildTimeSlots('08:00', '17:00', 30);
-  endTimeSlots: Option<string>[] = this.timeSlots;
-
-  private readonly allowedModes = new Set<AppointmentMode>([
-    'create',
-    'edit',
-    'reschedule',
-  ]);
-
-  constructor(
-    private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
-  ) {}
-
-  ngOnInit(): void {
-    this.mode = this.parseMode(
-      this.route.snapshot.queryParamMap.get('mode') ??
-        this.route.snapshot.paramMap.get('mode'),
-    );
-
-    this.buildForm();
-
-    // Example: if edit/reschedule route provides id
-    const appointmentId =
-      this.route.snapshot.queryParamMap.get('id') ??
-      this.route.snapshot.paramMap.get('id');
-
-    if (appointmentId) {
-      this.appointmentForm.patchValue({ appointmentId });
-      // If you have mock data loader, call it here.
-      // this.loadMockAppointment(appointmentId);
+    ngOnInit(): void {
+        this.initializeForm();
+        
+        // Check if editing
+        this.route.params.subscribe(params => {
+            if (params['id']) {
+                this.mode = 'edit';
+                this.appointmentId = params['id'];
+                this.loadAppointment(params['id']);
+            }
+        });
     }
 
-    // Keep end-time dropdown DRY: filter based on start time
-    this.appointmentForm.get('startTime')?.valueChanges.subscribe((v) => {
-      this.endTimeSlots = this.filterEndSlots(v);
-      // If endTime is now invalid (before start), clear it
-      const end = this.appointmentForm.get('endTime')?.value;
-      if (end && !this.isAfter(end, v)) {
-        this.appointmentForm.get('endTime')?.setValue(null);
-      }
-      this.appointmentForm.updateValueAndValidity({ emitEvent: false });
-    });
-
-    // Also update validator on endTime changes
-    this.appointmentForm.get('endTime')?.valueChanges.subscribe(() => {
-      this.appointmentForm.updateValueAndValidity({ emitEvent: false });
-    });
-  }
-
-  private buildForm(): void {
-    this.appointmentForm = this.fb.group(
-      {
-        appointmentId: [{ value: '', disabled: this.mode === 'create' }],
-        donorId: ['', [Validators.required, Validators.minLength(3)]],
-        donorName: ['', [Validators.required, Validators.minLength(2)]],
-        appointmentType: [null, [Validators.required]],
-        isFirstTime: [false],
-
-        date: [null, [Validators.required]],
-        startTime: [null, [Validators.required]],
-        endTime: [null, [Validators.required]],
-
-        status: [{ value: 'pending', disabled: true }],
-        notes: [''],
-      },
-      { validators: [this.timeRangeValidator] },
-    );
-
-    // If create: no id/status fields shown by design; keep defaults
-    if (this.mode === 'create') {
-      this.appointmentForm.get('appointmentId')?.disable({ emitEvent: false });
-      this.appointmentForm.get('status')?.disable({ emitEvent: false });
-    } else {
-      // edit/reschedule: show ID + status fields
-      this.appointmentForm.get('appointmentId')?.enable({ emitEvent: false });
-      this.appointmentForm.get('status')?.disable({ emitEvent: false }); // read-only UI
+    initializeForm(): void {
+        this.appointmentForm = this.fb.group({
+            appointmentId: [{ value: '', disabled: true }],
+            donorId: ['', Validators.required],
+            donorName: ['', Validators.required],
+            appointmentType: ['drop-off', Validators.required],
+            date: [null, Validators.required],
+            startTime: ['', Validators.required],
+            endTime: ['', Validators.required],
+            status: ['pending'],
+            isFirstTime: [false],
+            notes: ['']
+        });
     }
-  }
 
-  // ─────────────────────────────────────────────
-  // Template helpers
-  // ─────────────────────────────────────────────
-
-  isFieldInvalid(name: string): boolean {
-    const c = this.appointmentForm.get(name);
-    return !!c && c.invalid && (c.touched || c.dirty);
-  }
-
-  getFieldError(name: string): string {
-    const c = this.appointmentForm.get(name);
-    if (!c || !c.errors) return 'Invalid value';
-
-    if (c.errors['required']) return 'This field is required';
-    if (c.errors['minlength']) return `Minimum ${c.errors['minlength'].requiredLength} characters`;
-    return 'Invalid value';
-  }
-
-  // ─────────────────────────────────────────────
-  // Actions
-  // ─────────────────────────────────────────────
-
-  onCancel(): void {
-    // adjust to your route
-    this.router.navigate(['/appointments']);
-  }
-
-  onSave(): void {
-    this.appointmentForm.markAllAsTouched();
-
-    if (this.appointmentForm.invalid) return;
-
-    this.isSaving = true;
-
-    // Get full value including disabled controls (appointmentId/status)
-    const payload = this.appointmentForm.getRawValue();
-
-    // ✅ mock save: replace with service call later
-    setTimeout(() => {
-      this.isSaving = false;
-
-      // Example: navigate back to list after save
-      this.router.navigate(['/appointments'], {
-        queryParams: { saved: '1', mode: this.mode },
-      });
-      // console.log('Saved payload:', payload);
-    }, 500);
-  }
-
-  // ─────────────────────────────────────────────
-  // Validators
-  // ─────────────────────────────────────────────
-
-  private timeRangeValidator = (
-    group: AbstractControl,
-  ): ValidationErrors | null => {
-    const start = group.get('startTime')?.value;
-    const end = group.get('endTime')?.value;
-    if (!start || !end) return null;
-
-    // end must be strictly after start
-    if (!this.isAfter(end, start)) return { timeRange: true };
-    return null;
-  };
-
-  // ─────────────────────────────────────────────
-  // Mode + slots utilities
-  // ─────────────────────────────────────────────
-
-  private parseMode(v: string | null | undefined): AppointmentMode {
-    if (!v) return 'create';
-    const m = v as AppointmentMode;
-    return this.allowedModes.has(m) ? m : 'create';
-  }
-
-  private buildTimeSlots(
-    startHHmm: string,
-    endHHmm: string,
-    stepMinutes: number,
-  ): Option<string>[] {
-    const toMin = (t: string) => {
-      const [h, m] = t.split(':').map((x) => Number(x));
-      return h * 60 + m;
-    };
-    const pad2 = (n: number) => String(n).padStart(2, '0');
-    const fmt = (mins: number) => {
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      const hhmm = `${pad2(h)}:${pad2(m)}`;
-      return { value: hhmm, label: this.to12Hour(hhmm) };
-    };
-
-    const start = toMin(startHHmm);
-    const end = toMin(endHHmm);
-
-    const out: Option<string>[] = [];
-    for (let cur = start; cur <= end; cur += stepMinutes) {
-      out.push(fmt(cur));
+    loadAppointment(id: string): void {
+        this.appointmentService.findById(id).subscribe({
+            next: (appointment) => {
+                this.appointmentForm.patchValue({
+                    appointmentId: appointment.appointmentId,
+                    donorId: appointment.donorId,
+                    donorName: appointment.donorName,
+                    appointmentType: appointment.appointmentType,
+                    date: new Date(appointment.date),
+                    startTime: appointment.startTime,
+                    endTime: appointment.endTime,
+                    status: appointment.status,
+                    isFirstTime: appointment.isFirstTime,
+                    notes: appointment.notes
+                });
+            },
+            error: (err) => {
+                this.messageService.add({
+                    severity: 'error',
+                    summary: 'Error',
+                    detail: 'Failed to load appointment'
+                });
+                this.router.navigate(['/appointments']);
+            }
+        });
     }
-    return out;
-  }
 
-  private filterEndSlots(startValue: string | null): Option<string>[] {
-    if (!startValue) return this.timeSlots;
-    return this.timeSlots.filter((s) => this.isAfter(s.value, startValue));
-  }
+    onSave(): void {
+        if (this.appointmentForm.valid) {
+            const formValue = this.appointmentForm.getRawValue();
+            const appointment: Appointment = {
+                ...formValue,
+                id: this.appointmentId
+            };
 
-  private isAfter(aHHmm: string, bHHmm: string): boolean {
-    return this.toMinutes(aHHmm) > this.toMinutes(bHHmm);
-  }
+            if (this.mode === 'create') {
+                this.appointmentService.create(appointment).subscribe({
+                    next: () => {
+                        this.messageService.add({
+                            severity: 'success',
+                            summary: 'Success',
+                            detail: 'Appointment created successfully'
+                        });
+                        this.router.navigate(['/appointments']);
+                    },
+                    error: (err) => {
+                        this.messageService.add({
+                            severity: 'error',
+                            summary: 'Error',
+                            detail: 'Failed to create appointment'
+                        });
+                    }
+                });
+            } else {
+                this.appointmentService.update(appointment).subscribe({
+                    next: () => {
+                        this.messageService.add({
+                            severity: 'success',
+                            summary: 'Success',
+                            detail: 'Appointment updated successfully'
+                        });
+                        this.router.navigate(['/appointments']);
+                    },
+                    error: (err) => {
+                        this.messageService.add({
+                            severity: 'error',
+                            summary: 'Error',
+                            detail: 'Failed to update appointment'
+                        });
+                    }
+                });
+            }
+        } else {
+            this.markFormGroupTouched(this.appointmentForm);
+        }
+    }
 
-  private toMinutes(hhmm: string): number {
-    const [h, m] = hhmm.split(':').map((x) => Number(x));
-    return h * 60 + m;
-  }
+    onCancel(): void {
+        this.router.navigate(['/appointments']);
+    }
 
-  private to12Hour(hhmm: string): string {
-    const [hStr, mStr] = hhmm.split(':');
-    let h = Number(hStr);
-    const m = Number(mStr);
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    h = h % 12;
-    if (h === 0) h = 12;
-    return `${h}:${String(m).padStart(2, '0')} ${ampm}`;
-  }
+    private markFormGroupTouched(formGroup: FormGroup): void {
+        Object.keys(formGroup.controls).forEach(key => {
+            const control = formGroup.get(key);
+            control?.markAsTouched();
+
+            if (control instanceof FormGroup) {
+                this.markFormGroupTouched(control);
+            }
+        });
+    }
+
+    isFieldInvalid(fieldName: string): boolean {
+        const field = this.appointmentForm.get(fieldName);
+        return !!(field && field.invalid && (field.dirty || field.touched));
+    }
+
+    getFieldError(fieldName: string): string {
+        const field = this.appointmentForm.get(fieldName);
+        if (field?.hasError('required')) {
+            return 'This field is required';
+        }
+        return '';
+    }
 }
