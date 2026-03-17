@@ -8,7 +8,7 @@ on:
 
 env:
   NODE_VERSION: '20'
-  DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/sgmc-frontend
+  DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/nourishbank-frontend
   HEALTH_CHECK_URL: http://localhost:4087
 
 # ----------------------------------
@@ -92,12 +92,12 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/sgmc-frontend:main
-            ${{ secrets.DOCKERHUB_USERNAME }}/sgmc-frontend:${{ env.IMAGE_TAG }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/nourishbank-frontend:main
+            ${{ secrets.DOCKERHUB_USERNAME }}/nourishbank-frontend:${{ env.IMAGE_TAG }}
           build-args: |
             BUILD_CONFIG=${{ env.BUILD_CONFIG }}
-          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/sgmc-frontend:buildcache
-          cache-to: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/sgmc-frontend:buildcache,mode=max
+          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/nourishbank-frontend:buildcache
+          cache-to: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/nourishbank-frontend:buildcache,mode=max
           platforms: linux/amd64
 
       - name: End timer
@@ -125,10 +125,10 @@ jobs:
             docker login -u ${{ secrets.DOCKERHUB_USERNAME }} -p ${{ secrets.DOCKERHUB_TOKEN }}
 
             echo "Navigating to deployment directory..."
-            cd deployment-scripts/sgmc/sgmc-frontend
+            cd deployment-scripts/nourishbank/nourishbank-frontend
 
-            docker compose pull sgmc-frontend
-            docker compose up -d sgmc-frontend
+            docker compose pull nourishbank-frontend
+            docker compose up -d nourishbank-frontend
 
             docker image prune -af
             
