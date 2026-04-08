@@ -101,4 +101,38 @@ export class Login implements OnInit {
             );
         }, 1000);
     }
+
+    onMockLogin() {
+        const nowInSeconds = Math.floor(Date.now() / 1000);
+        const mockToken = this.createMockJwt({
+            sub: 'mock-user-1',
+            username: 'mock.admin',
+            role: '2',
+            exp: nowInSeconds + 60 * 60 * 24 * 30
+        });
+
+        const mockUser = {
+            id: 'mock-user-1',
+            name: 'Mock Administrator',
+            type: 3,
+            role: 2,
+            level: 1,
+            username: 'mock.admin',
+            userrole: { userroleform: [] },
+            employee: null
+        };
+
+        localStorage.setItem('access_token', mockToken);
+        localStorage.setItem('logged_user', JSON.stringify(mockUser));
+        localStorage.setItem('roles', JSON.stringify([]));
+        this.router.navigate(['']);
+    }
+
+    private createMockJwt(payload: Record<string, string | number>) {
+        const header = { alg: 'HS256', typ: 'JWT' };
+        const encode = (obj: Record<string, string | number>) =>
+            btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+
+        return `${encode(header)}.${encode(payload)}.mock-signature`;
+    }
 }

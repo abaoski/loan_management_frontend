@@ -3,9 +3,11 @@ import { Documentation } from './documentation/documentation';
 import { Crud } from './crud/crud';
 import { Empty } from './empty/empty';
 import { SampleComponent } from './general-settings/sample/sample.component';
+import { MilkInventoryComponent } from './milk-inventory-management/milk-inventory/milk-inventory.component';
 
 export default [
     { path: 'sample', component: SampleComponent },
+    { path: 'milk-inventory', component: MilkInventoryComponent },
     { path: 'documentation', component: Documentation },
     { path: 'crud', component: Crud },
     { path: 'empty', component: Empty },
