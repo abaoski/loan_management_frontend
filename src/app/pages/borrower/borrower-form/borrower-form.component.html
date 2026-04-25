@@ -1,0 +1,43 @@
+<p-toast></p-toast>
+<div class="card">
+    <h2 class="text-xl font-semibold mb-4">{{ isEditMode ? 'Edit Borrower' : 'Register Borrower' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <p-fluid>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                    <label>Full Name *</label>
+                    <input pInputText formControlName="full_name" />
+                    <small class="text-red-500" *ngIf="form.get('full_name')?.invalid && form.get('full_name')?.touched">Full name is required.</small>
+                </div>
+                <div class="field">
+                    <label>Contact *</label>
+                    <input pInputText formControlName="contact" />
+                </div>
+                <div class="field col-span-2">
+                    <label>Address *</label>
+                    <textarea pTextarea formControlName="address" rows="2"></textarea>
+                </div>
+                <div class="field">
+                    <label>Gov ID Type *</label>
+                    <p-select formControlName="gov_id_type" [options]="govIdTypes" optionLabel="label" optionValue="value"></p-select>
+                </div>
+                <div class="field">
+                    <label>Gov ID Number *</label>
+                    <input pInputText formControlName="gov_id_number" />
+                </div>
+                <div class="field" *ngIf="isMainLendor">
+                    <label>Assigned Staff</label>
+                    <p-select formControlName="assigned_staff_id" [options]="staffOptions" optionLabel="label" optionValue="value" placeholder="Select staff"></p-select>
+                </div>
+                <div class="field">
+                    <label>Status *</label>
+                    <p-select formControlName="status" [options]="statusOptions" optionLabel="label" optionValue="value"></p-select>
+                </div>
+            </div>
+        </p-fluid>
+        <div class="flex gap-2 mt-4">
+            <p-button type="submit" label="Save" icon="pi pi-check" [loading]="loading"></p-button>
+            <p-button type="button" label="Cancel" icon="pi pi-times" severity="secondary" (onClick)="onCancel()"></p-button>
+        </div>
+    </form>
+</div>

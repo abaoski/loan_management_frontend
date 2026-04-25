@@ -1,0 +1,39 @@
+<p-toast></p-toast>
+<div *ngIf="staff" class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">{{ staff.name }}</h2>
+        <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" (onClick)="onBack()"></p-button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div><strong>Email:</strong> {{ staff.email }}</div>
+        <div><strong>Contact:</strong> {{ staff.contact }}</div>
+        <div><strong>Status:</strong> <p-tag [value]="staff.status" [severity]="getStatusSeverity(staff.status)" class="ml-2"></p-tag></div>
+        <div><strong>Budget Allocated:</strong> {{ staff.budget_allocated | number:'1.2-2' }}</div>
+        <div><strong>Budget Used:</strong> {{ staff.budget_used | number:'1.2-2' }}</div>
+        <div><strong>Budget Remaining:</strong> {{ staff.budget_remaining | number:'1.2-2' }}</div>
+    </div>
+    <h3 class="text-lg font-semibold mb-2">Budget Log</h3>
+    <p-table [value]="budgetLog" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Changed By</th>
+                <th>Previous</th>
+                <th>New</th>
+                <th>Reason</th>
+                <th>Timestamp</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-log>
+            <tr>
+                <td>{{ log.changed_by }}</td>
+                <td>{{ log.previous_value | number:'1.2-2' }}</td>
+                <td>{{ log.new_value | number:'1.2-2' }}</td>
+                <td>{{ log.reason }}</td>
+                <td>{{ log.timestamp | date:'medium' }}</td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td colspan="5" class="text-center">No budget log entries.</td></tr>
+        </ng-template>
+    </p-table>
+</div>

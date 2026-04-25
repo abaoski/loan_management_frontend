@@ -1,0 +1,303 @@
+<p-toast></p-toast>
+<div class="grid">
+    <div class="col-12">
+        <div class="card">
+            <h3 class="text-2xl font-semibold mb-4">Monitoring Dashboard</h3>
+            
+            <!-- Filters -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+                <div class="field">
+                    <label>Staff</label>
+                    <p-dropdown 
+                        [(ngModel)]="selectedStaff"
+                        [options]="staffOptions"
+                        optionLabel="label"
+                        optionValue="value"
+                        placeholder="All Staff"
+                        (onChange)="onFilterChange()"
+                        styleClass="w-full">
+                    </p-dropdown>
+                </div>
+                
+                <div class="field">
+                    <label>Date Range</label>
+                    <p-calendar 
+                        [(ngModel)]="dateRange"
+                        selectionMode="range"
+                        dateFormat="yy-mm-dd"
+                        [showIcon]="true"
+                        (onSelect)="onFilterChange()"
+                        styleClass="w-full">
+                    </p-calendar>
+                </div>
+                
+                <div class="field">
+                    <label>Loan Status</label>
+                    <p-dropdown 
+                        [(ngModel)]="selectedLoanStatus"
+                        [options]="loanStatusOptions"
+                        optionLabel="label"
+                        optionValue="value"
+                        placeholder="All"
+                        (onChange)="onFilterChange()"
+                        styleClass="w-full">
+                    </p-dropdown>
+                </div>
+                
+                <div class="field flex align-items-end">
+                    <p-button 
+                        label="Clear Filters" 
+                        icon="pi pi-filter-slash" 
+                        severity="secondary"
+                        (onClick)="onClearFilters()">
+                    </p-button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capital Summary Panel -->
+    <div class="col-12">
+        <div class="card">
+            <h4 class="text-xl font-semibold mb-3">Overall Capital Summary</h4>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3" *ngIf="capitalSummary">
+                <div class="p-3 bg-blue-50 rounded">
+                    <div class="text-sm text-gray-600">Capital Deployed</div>
+                    <div class="text-xl font-bold text-blue-600">{{ capitalSummary.total_capital_deployed | currency }}</div>
+                </div>
+                <div class="p-3 bg-green-50 rounded">
+                    <div class="text-sm text-gray-600">Total Collections</div>
+                    <div class="text-xl font-bold text-green-600">{{ capitalSummary.total_collections | currency }}</div>
+                </div>
+                <div class="p-3 bg-purple-50 rounded">
+                    <div class="text-sm text-gray-600">Total Remittance</div>
+                    <div class="text-xl font-bold text-purple-600">{{ capitalSummary.total_remittance | currency }}</div>
+                </div>
+                <div class="p-3 bg-orange-50 rounded">
+                    <div class="text-sm text-gray-600">Total Commission</div>
+                    <div class="text-xl font-bold text-orange-600">{{ capitalSummary.total_commission | currency }}</div>
+                </div>
+                <div class="p-3 bg-red-50 rounded">
+                    <div class="text-sm text-gray-600">Outstanding Principal</div>
+                    <div class="text-xl font-bold text-red-600">{{ capitalSummary.outstanding_principal | currency }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Per-Staff Summary Table -->
+    <div class="col-12">
+        <div class="card">
+            <h4 class="text-xl font-semibold mb-3">Per-Staff Summary</h4>
+            <p-table 
+                [value]="staffSummaries"
+                [loading]="loading"
+                styleClass="p-datatable-gridlines"
+                responsiveLayout="scroll">
+                
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Staff Name</th>
+                        <th>Total Loans</th>
+                        <th>Active</th>
+                        <th>Completed</th>
+                        <th>Defaulted</th>
+                        <th>Total Principal</th>
+                        <th>Total Collected</th>
+                        <th>Budget Allocated</th>
+                        <th>Budget Used</th>
+                        <th>Budget Remaining</th>
+                    </tr>
+                </ng-template>
+                
+                <ng-template pTemplate="body" let-staff>
+                    <tr>
+                        <td>{{ staff.staff_name }}</td>
+                        <td>{{ staff.total_loans }}</td>
+                        <td>{{ staff.active_loans }}</td>
+                        <td>{{ staff.completed_loans }}</td>
+                        <td>{{ staff.defaulted_loans }}</td>
+                        <td>{{ staff.total_principal | currency }}</td>
+                        <td>{{ staff.total_collected | currency }}</td>
+                        <td>{{ staff.budget_allocated | currency }}</td>
+                        <td>{{ staff.budget_used | currency }}</td>
+                        <td>{{ staff.budget_remaining | currency }}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <!-- Overdue Tracker -->
+    <div class="col-12 md:col-6">
+        <div class="card">
+            <h4 class="text-xl font-semibold mb-3">Overdue Tracker</h4>
+            <p-table 
+                [value]="overdueItems"
+                [loading]="loading"
+                [paginator]="true"
+                [rows]="5"
+                styleClass="p-datatable-gridlines"
+                responsiveLayout="scroll">
+                
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Borrower</th>
+                        <th>Staff</th>
+                        <th>Schedule #</th>
+                        <th>Due Date</th>
+                        <th>Amount</th>
+                        <th>Days Overdue</th>
+                    </tr>
+                </ng-template>
+                
+                <ng-template pTemplate="body" let-item>
+                    <tr>
+                        <td>{{ item.borrower_name }}</td>
+                        <td>{{ item.staff_name }}</td>
+                        <td>{{ item.schedule_number }}</td>
+                        <td>{{ formatDate(item.due_date) }}</td>
+                        <td>{{ item.amount_due | currency }}</td>
+                        <td><p-tag [value]="item.days_overdue + ' days'" severity="danger"></p-tag></td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <!-- Remittance Tracker -->
+    <div class="col-12 md:col-6">
+        <div class="card">
+            <h4 class="text-xl font-semibold mb-3">Remittance Tracker</h4>
+            <p-table 
+                [value]="remittanceItems"
+                [loading]="loading"
+                [paginator]="true"
+                [rows]="5"
+                styleClass="p-datatable-gridlines"
+                responsiveLayout="scroll">
+                
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Staff</th>
+                        <th>Period</th>
+                        <th>Remittance Due</th>
+                        <th>Status</th>
+                    </tr>
+                </ng-template>
+                
+                <ng-template pTemplate="body" let-item>
+                    <tr>
+                        <td>{{ item.staff_name }}</td>
+                        <td>{{ item.period }}</td>
+                        <td>{{ item.remittance_due | currency }}</td>
+                        <td><p-tag [value]="item.status" [severity]="getStatusSeverity(item.status)"></p-tag></td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <!-- Cash Advance Tracker -->
+    <div class="col-12 md:col-6">
+        <div class="card">
+            <h4 class="text-xl font-semibold mb-3">Cash Advance Tracker</h4>
+            <p-table 
+                [value]="cashAdvances"
+                [loading]="loading"
+                [paginator]="true"
+                [rows]="5"
+                styleClass="p-datatable-gridlines"
+                responsiveLayout="scroll">
+                
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Borrower</th>
+                        <th>Staff</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                    </tr>
+                </ng-template>
+                
+                <ng-template pTemplate="body" let-ca>
+                    <tr [class.bg-yellow-50]="isPendingApproval(ca)">
+                        <td>{{ ca.borrower_name }}</td>
+                        <td>{{ ca.staff_name }}</td>
+                        <td>{{ ca.advance_amount | currency }}</td>
+                        <td><p-tag [value]="ca.approval_status" [severity]="getStatusSeverity(ca.approval_status)"></p-tag></td>
+                        <td>{{ formatDate(ca.created_at) }}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <!-- Contract Usage Panel -->
+    <div class="col-12 md:col-6">
+        <div class="card">
+            <h4 class="text-xl font-semibold mb-3">Contract Usage</h4>
+            <p-table 
+                [value]="contractUsage"
+                [loading]="loading"
+                [paginator]="true"
+                [rows]="5"
+                styleClass="p-datatable-gridlines"
+                responsiveLayout="scroll">
+                
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Contract Name</th>
+                        <th>Active Loans</th>
+                        <th>Total Principal</th>
+                    </tr>
+                </ng-template>
+                
+                <ng-template pTemplate="body" let-contract>
+                    <tr>
+                        <td>{{ contract.contract_name }}</td>
+                        <td>{{ contract.active_loans }}</td>
+                        <td>{{ contract.total_principal | currency }}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <!-- Budget Log Panel -->
+    <div class="col-12">
+        <div class="card">
+            <h4 class="text-xl font-semibold mb-3">Budget Log</h4>
+            <p-table 
+                [value]="budgetLogs"
+                [loading]="loading"
+                [paginator]="true"
+                [rows]="10"
+                styleClass="p-datatable-gridlines"
+                responsiveLayout="scroll">
+                
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Staff</th>
+                        <th>Action</th>
+                        <th>Old Amount</th>
+                        <th>New Amount</th>
+                        <th>Reason</th>
+                        <th>Adjusted At</th>
+                    </tr>
+                </ng-template>
+                
+                <ng-template pTemplate="body" let-log>
+                    <tr>
+                        <td>{{ log.staff_name }}</td>
+                        <td>{{ log.action }}</td>
+                        <td>{{ log.old_amount | currency }}</td>
+                        <td>{{ log.new_amount | currency }}</td>
+                        <td>{{ log.reason }}</td>
+                        <td>{{ formatDate(log.adjusted_at) }}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>

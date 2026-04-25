@@ -1,0 +1,69 @@
+<p-toast></p-toast>
+<div class="card">
+    <h2 class="text-xl font-semibold mb-4">{{ isEditMode ? 'Edit Loan' : 'Create Loan' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <p-fluid>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                    <label>Borrower *</label>
+                    <p-select formControlName="borrower_id" [options]="borrowers" optionLabel="label" optionValue="value" placeholder="Select borrower"></p-select>
+                </div>
+                <div class="field">
+                    <label>Contract *</label>
+                    <p-select formControlName="contract_id" [options]="contracts" optionLabel="label" optionValue="value" placeholder="Select contract" (onChange)="onContractChange($event.value)"></p-select>
+                </div>
+                <div class="field">
+                    <label>Principal *</label>
+                    <p-inputnumber formControlName="principal" [minFractionDigits]="2" [min]="1"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Start Date *</label>
+                    <p-calendar formControlName="start_date" dateFormat="yy-mm-dd"></p-calendar>
+                </div>
+                <div class="field">
+                    <label>Interest Rate (%)</label>
+                    <p-inputnumber formControlName="interest_rate" [disabled]="true" suffix="%"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Payment Frequency</label>
+                    <input pInputText formControlName="payment_frequency" [readonly]="true" />
+                </div>
+                <div class="field">
+                    <label>Loan Term</label>
+                    <p-inputnumber formControlName="loan_term" [disabled]="true"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Remittance Rate (%)</label>
+                    <p-inputnumber formControlName="remittance_rate" [disabled]="true" suffix="%"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Commission Rate (%)</label>
+                    <p-inputnumber formControlName="commission_rate" [disabled]="true" suffix="%"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Penalty Rate (%)</label>
+                    <p-inputnumber formControlName="penalty_rate" [disabled]="true" suffix="%"></p-inputnumber>
+                </div>
+                <div class="field col-span-2">
+                    <label>Collateral Notes</label>
+                    <textarea pTextarea formControlName="collateral_notes" rows="2"></textarea>
+                </div>
+                <div class="field">
+                    <label>Collateral Value</label>
+                    <p-inputnumber formControlName="collateral_value" [minFractionDigits]="2"></p-inputnumber>
+                </div>
+            </div>
+            <div class="mt-4 p-3 bg-blue-50 rounded" *ngIf="totalExpected > 0">
+                <strong>Total Expected:</strong> {{ totalExpected | number:'1.2-2' }}
+            </div>
+            <div class="mt-2 p-3 bg-yellow-50 rounded" *ngIf="budgetRemaining > 0">
+                <strong>Budget Remaining:</strong> {{ budgetRemaining | number:'1.2-2' }}
+            </div>
+            <p-message severity="warn" text="Principal exceeds your budget remaining!" *ngIf="budgetExceeded" class="mt-2 block"></p-message>
+        </p-fluid>
+        <div class="flex gap-2 mt-4">
+            <p-button type="submit" label="Save" icon="pi pi-check" [loading]="loading" [disabled]="budgetExceeded"></p-button>
+            <p-button type="button" label="Cancel" icon="pi pi-times" severity="secondary" (onClick)="onCancel()"></p-button>
+        </div>
+    </form>
+</div>

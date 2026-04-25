@@ -8,6 +8,7 @@ import { BaseMainComponent } from '../../base/base-main.component';
 import { User } from '../../../interface/user/user';
 import { LoginApiService } from '../../../api/login/login.api.service';
 import { UserTypes } from '../../../enums/user-types';
+import { LmsRoles } from '../../../enums/lms-roles';
 
 @Component({
     selector: 'app-menu',
@@ -60,6 +61,77 @@ export class AppMenu extends BaseMainComponent implements OnInit {
             {
                 label: 'General Settings',
                 items: [{ label: 'Sample', icon: 'pi pi-fw pi-cog', routerLink: ['/general-settings/sample'], visible: this.fnValidRouteValidator('Sample') }].filter((item) => item.visible)
+            },
+            {
+                label: 'Loan Management System',
+                items: [
+                    { 
+                        label: 'Contracts', 
+                        icon: 'pi pi-file', 
+                        routerLink: ['/lms/contract'],
+                        visible: !this.userPayload?.role || this.userPayload?.role === LmsRoles.MainLendor
+                    },
+                    { 
+                        label: 'User Accounts', 
+                        icon: 'pi pi-users', 
+                        routerLink: ['/lms/user-account'],
+                        visible: !this.userPayload?.role || this.userPayload?.role === LmsRoles.MainLendor
+                    },
+                    { 
+                        label: 'Staff', 
+                        icon: 'pi pi-id-card', 
+                        routerLink: ['/lms/staff'],
+                        visible: !this.userPayload?.role || this.userPayload?.role === LmsRoles.MainLendor
+                    },
+                    { 
+                        label: 'Borrowers', 
+                        icon: 'pi pi-user', 
+                        routerLink: ['/lms/borrower'],
+                        visible: true
+                    },
+                    { 
+                        label: 'Loans', 
+                        icon: 'pi pi-money-bill', 
+                        routerLink: ['/lms/loan'],
+                        visible: true
+                    },
+                    { 
+                        label: 'Payment Schedule', 
+                        icon: 'pi pi-calendar', 
+                        routerLink: ['/lms/payment-schedule'],
+                        visible: true
+                    },
+                    { 
+                        label: 'Collections', 
+                        icon: 'pi pi-wallet', 
+                        routerLink: ['/lms/payment-collection'],
+                        visible: true
+                    },
+                    { 
+                        label: 'Cash Advance', 
+                        icon: 'pi pi-credit-card', 
+                        routerLink: ['/lms/cash-advance'],
+                        visible: true
+                    },
+                    { 
+                        label: 'Staff Earnings', 
+                        icon: 'pi pi-chart-bar', 
+                        routerLink: ['/lms/earnings'],
+                        visible: true
+                    },
+                    { 
+                        label: 'Monitoring', 
+                        icon: 'pi pi-chart-line', 
+                        routerLink: ['/lms/monitoring'],
+                        visible: !this.userPayload?.role || this.userPayload?.role === LmsRoles.MainLendor
+                    },
+                    { 
+                        label: 'Audit Logs', 
+                        icon: 'pi pi-list', 
+                        routerLink: ['/lms/audit'],
+                        visible: !this.userPayload?.role || this.userPayload?.role === LmsRoles.MainLendor
+                    }
+                ].filter((item) => item.visible)
             }
         ];
 

@@ -1,0 +1,130 @@
+<p-toast></p-toast>
+<div class="card">
+    <h2 class="text-xl font-semibold mb-4">Record Payment Collection</h2>
+    
+    <!-- Schedule Information -->
+    <div class="mb-4 p-4 bg-gray-50 rounded" *ngIf="schedule">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+                <span class="font-semibold">Schedule #:</span> {{ schedule.schedule_number }}
+            </div>
+            <div>
+                <span class="font-semibold">Due Date:</span> {{ schedule.due_date | date:'yyyy-MM-dd' }}
+            </div>
+            <div>
+                <span class="font-semibold">Status:</span> {{ schedule.status }}
+            </div>
+            <div>
+                <span class="font-semibold">Amount Due:</span> {{ schedule.amount_due | number:'1.2-2' }}
+            </div>
+            <div>
+                <span class="font-semibold">CA Deducted:</span> {{ schedule.cash_advance_deducted | number:'1.2-2' }}
+            </div>
+            <div>
+                <span class="font-semibold text-blue-600">Adjusted Amount Due:</span> {{ schedule.adjusted_amount_due | number:'1.2-2' }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Collection Form -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <p-fluid>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                    <label>Amount Collected *</label>
+                    <p-inputnumber 
+                        formControlName="amount_collected" 
+                        [minFractionDigits]="2" 
+                        [min]="0"
+                        mode="currency"
+                        currency="PHP"
+                        locale="en-PH">
+                    </p-inputnumber>
+                    <small class="text-gray-500">Enter the amount received from borrower</small>
+                </div>
+                
+                <div class="field">
+                    <label>Collection Date *</label>
+                    <p-calendar 
+                        formControlName="collection_date" 
+                        dateFormat="yy-mm-dd"
+                        [showIcon]="true">
+                    </p-calendar>
+                </div>
+                
+                <div class="field">
+                    <label>Penalty Amount</label>
+                    <p-inputnumber 
+                        formControlName="penalty" 
+                        [minFractionDigits]="2" 
+                        [min]="0"
+                        mode="currency"
+                        currency="PHP"
+                        locale="en-PH">
+                    </p-inputnumber>
+                    <small class="text-gray-500">Optional penalty for late payment</small>
+                </div>
+            </div>
+
+            <!-- Interest Split Breakdown -->
+            <div class="mt-6 p-4 bg-blue-50 rounded" *ngIf="loan">
+                <h3 class="text-lg font-semibold mb-3 text-blue-800">Interest Split Breakdown</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="flex justify-between p-2 bg-white rounded">
+                        <span class="font-medium">Principal Portion:</span>
+                        <span class="font-semibold">{{ principalPortion | number:'1.2-2' }}</span>
+                    </div>
+                    <div class="flex justify-between p-2 bg-white rounded">
+                        <span class="font-medium">Interest Collected:</span>
+                        <span class="font-semibold">{{ interestCollected | number:'1.2-2' }}</span>
+                    </div>
+                    <div class="flex justify-between p-2 bg-white rounded">
+                        <span class="font-medium">Remittance Amount:</span>
+                        <span class="font-semibold text-green-600">{{ remittanceAmount | number:'1.2-2' }}</span>
+                    </div>
+                    <div class="flex justify-between p-2 bg-white rounded">
+                        <span class="font-medium">Commission Amount:</span>
+                        <span class="font-semibold text-purple-600">{{ commissionAmount | number:'1.2-2' }}</span>
+                    </div>
+                </div>
+                
+                <!-- Contract Rates Reference -->
+                <div class="mt-3 pt-3 border-t border-blue-200">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-gray-600">
+                        <div>Interest Rate: {{ loan.interest_rate }}%</div>
+                        <div>Remittance Rate: {{ loan.remittance_rate }}%</div>
+                        <div>Commission Rate: {{ loan.commission_rate }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Difference Indicator (Over/Underpayment) -->
+            <div class="mt-4" *ngIf="showDifference && schedule">
+                <p-message 
+                    [severity]="difference > 0 ? 'info' : 'warn'" 
+                    [text]="difference > 0 
+                        ? 'Overpayment: +' + (difference | number:'1.2-2') 
+                        : 'Underpayment: ' + (difference | number:'1.2-2')"
+                    class="block">
+                </p-message>
+            </div>
+        </p-fluid>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2 mt-6">
+            <p-button 
+                type="submit" 
+                label="Record Collection" 
+                icon="pi pi-check" 
+                [loading]="loading">
+            </p-button>
+            <p-button 
+                type="button" 
+                label="Cancel" 
+                icon="pi pi-times" 
+                severity="secondary" 
+                (onClick)="onCancel()">
+            </p-button>
+        </div>
+    </form>
+</div>

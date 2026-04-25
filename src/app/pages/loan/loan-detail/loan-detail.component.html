@@ -1,0 +1,33 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+<div *ngIf="loan" class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Loan Detail</h2>
+        <div class="flex gap-2">
+            <p-button label="View Schedule" icon="pi pi-calendar" (onClick)="onViewSchedule()"></p-button>
+            <p-button label="Cash Advances" icon="pi pi-money-bill" severity="info" (onClick)="onViewCashAdvances()"></p-button>
+            <p-button label="Mark Defaulted" icon="pi pi-ban" severity="danger" *ngIf="loan.status === 'Active'" (onClick)="onMarkDefaulted()"></p-button>
+            <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" (onClick)="onBack()"></p-button>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><strong>Borrower:</strong> {{ loan.borrower_name }}</div>
+        <div><strong>Contract:</strong> {{ loan.contract_name }}</div>
+        <div><strong>Staff:</strong> {{ loan.staff_name || '—' }}</div>
+        <div><strong>Status:</strong> <p-tag [value]="loan.status" [severity]="getStatusSeverity(loan.status)" class="ml-2"></p-tag></div>
+        <div><strong>Principal:</strong> {{ loan.principal | number:'1.2-2' }}</div>
+        <div><strong>Total Expected:</strong> {{ loan.total_expected | number:'1.2-2' }}</div>
+        <div><strong>Interest Rate:</strong> {{ loan.interest_rate }}%</div>
+        <div><strong>Payment Frequency:</strong> {{ loan.payment_frequency }}</div>
+        <div><strong>Loan Term:</strong> {{ loan.loan_term }} periods</div>
+        <div><strong>Start Date:</strong> {{ loan.start_date | date:'mediumDate' }}</div>
+        <div><strong>Remittance Rate:</strong> {{ loan.remittance_rate }}%</div>
+        <div><strong>Commission Rate:</strong> {{ loan.commission_rate }}%</div>
+        <div><strong>Penalty Rate:</strong> {{ loan.penalty_rate }}%</div>
+        <div *ngIf="loan.collateral_notes"><strong>Collateral Notes:</strong> {{ loan.collateral_notes }}</div>
+        <div *ngIf="loan.collateral_value"><strong>Collateral Value:</strong> {{ loan.collateral_value | number:'1.2-2' }}</div>
+    </div>
+</div>
+<div *ngIf="loading" class="flex justify-center p-8">
+    <i class="pi pi-spin pi-spinner text-4xl"></i>
+</div>

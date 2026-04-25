@@ -1,0 +1,53 @@
+// Payment Schedule List styles
+
+.summary-row {
+    background-color: #f8f9fa;
+    border-top: 2px solid #dee2e6;
+}
+
+.summary-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 1rem;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.summary-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.summary-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+// Overdue badge enhancement
+::ng-deep {
+    .p-tag.p-tag-danger {
+        background-color: #dc3545;
+        color: white;
+        font-weight: 600;
+        padding: 0.25rem 0.75rem;
+        animation: pulse-red 2s infinite;
+    }
+}
+
+@keyframes pulse-red {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0);
+    }
+}

@@ -1,0 +1,132 @@
+<p-toast></p-toast>
+<div class="card">
+    <h2 class="text-xl font-semibold mb-4">New Cash Advance</h2>
+    
+    <!-- Loan Information -->
+    <div class="mb-4 p-4 bg-gray-50 rounded" *ngIf="loan">
+        <h3 class="text-lg font-semibold mb-2">Loan Information</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+                <span class="font-semibold">Borrower:</span> {{ loan.borrower_name }}
+            </div>
+            <div>
+                <span class="font-semibold">Contract:</span> {{ loan.contract_name }}
+            </div>
+            <div>
+                <span class="font-semibold">Principal:</span> {{ loan.principal | currency }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Cash Advance Form -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="field">
+                <label>Advance Amount *</label>
+                <p-inputNumber 
+                    formControlName="advance_amount" 
+                    [minFractionDigits]="2" 
+                    [min]="0"
+                    mode="currency"
+                    currency="PHP"
+                    locale="en-PH"
+                    styleClass="w-full">
+                </p-inputNumber>
+                <small class="text-gray-500">Enter the cash advance amount</small>
+            </div>
+            
+            <div class="field">
+                <label>CA Interest Rate *</label>
+                <p-inputNumber 
+                    formControlName="ca_interest_rate" 
+                    [minFractionDigits]="4" 
+                    [min]="0"
+                    [max]="1"
+                    suffix="%"
+                    [step]="0.01"
+                    styleClass="w-full">
+                </p-inputNumber>
+                <small class="text-gray-500">Pre-filled from contract, editable</small>
+            </div>
+            
+            <div class="field col-span-2">
+                <label>Target Schedules *</label>
+                <p-multiSelect 
+                    formControlName="target_schedule_ids" 
+                    [options]="schedules"
+                    optionLabel="schedule_number"
+                    optionValue="id"
+                    placeholder="Select target schedules"
+                    [filter]="true"
+                    styleClass="w-full">
+                    <ng-template let-schedule pTemplate="item">
+                        <div>{{ getScheduleLabel(schedule) }}</div>
+                    </ng-template>
+                </p-multiSelect>
+                <small class="text-gray-500">Select one or more pending schedules to deduct from</small>
+            </div>
+        </div>
+
+        <!-- Real-time Computation Display -->
+        <div class="mt-6 p-4 bg-blue-50 rounded">
+            <h3 class="text-lg font-semibold mb-3 text-blue-800">Cash Advance Computation</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="flex justify-between p-2 bg-white rounded">
+                    <span class="font-medium">Advance Amount:</span>
+                    <span class="font-semibold">{{ form.get('advance_amount')?.value | number:'1.2-2' }}</span>
+                </div>
+                <div class="flex justify-between p-2 bg-white rounded">
+                    <span class="font-medium">CA Interest Amount:</span>
+                    <span class="font-semibold text-orange-600">{{ caInterestAmount | number:'1.2-2' }}</span>
+                </div>
+                <div class="flex justify-between p-2 bg-white rounded">
+                    <span class="font-medium">Total Deductible:</span>
+                    <span class="font-semibold text-purple-600">{{ totalDeductible | number:'1.2-2' }}</span>
+                </div>
+            </div>
+            
+            <!-- Selected Schedules Info -->
+            <div class="mt-3 pt-3 border-t border-blue-200" *ngIf="selectedSchedules.length > 0">
+                <div class="text-sm text-gray-600">
+                    <div class="font-semibold mb-2">Deduction per schedule: {{ (totalDeductible / selectedSchedules.length) | number:'1.2-2' }}</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div *ngFor="let schedule of selectedSchedules" class="p-2 bg-white rounded">
+                            Schedule #{{ schedule.schedule_number }}: 
+                            {{ schedule.adjusted_amount_due | number:'1.2-2' }} → 
+                            <span [class.text-red-600]="(schedule.adjusted_amount_due - (totalDeductible / selectedSchedules.length)) < 0">
+                                {{ (schedule.adjusted_amount_due - (totalDeductible / selectedSchedules.length)) | number:'1.2-2' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validation Error -->
+        <div class="mt-4" *ngIf="validationError">
+            <p-message 
+                severity="error" 
+                [text]="validationError"
+                styleClass="w-full">
+            </p-message>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2 mt-6">
+            <p-button 
+                type="submit" 
+                label="Create Cash Advance" 
+                icon="pi pi-check" 
+                [loading]="loading"
+                [disabled]="!!validationError">
+            </p-button>
+            <p-button 
+                type="button" 
+                label="Cancel" 
+                icon="pi pi-times" 
+                severity="secondary" 
+                (onClick)="onCancel()">
+            </p-button>
+        </div>
+    </form>
+</div>

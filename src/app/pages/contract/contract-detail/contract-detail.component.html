@@ -1,0 +1,29 @@
+<p-toast></p-toast>
+<div class="card" *ngIf="contract">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">{{ contract.name }}</h2>
+        <div class="flex gap-2">
+            <p-button label="Edit" icon="pi pi-pencil" [disabled]="contract.status === 'Archived'" (onClick)="onEdit()"></p-button>
+            <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" (onClick)="onBack()"></p-button>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><strong>Status:</strong> <p-tag [value]="contract.status" [severity]="getStatusSeverity(contract.status)" class="ml-2"></p-tag></div>
+        <div><strong>Payment Frequency:</strong> {{ contract.payment_frequency }}</div>
+        <div *ngIf="contract.custom_interval_days"><strong>Custom Interval:</strong> {{ contract.custom_interval_days }} days</div>
+        <div><strong>Interest Rate:</strong> {{ contract.interest_rate }}%</div>
+        <div><strong>Remittance Rate:</strong> {{ contract.remittance_rate }}%</div>
+        <div><strong>Commission Rate:</strong> {{ contract.commission_rate }}%</div>
+        <div><strong>Penalty Rate:</strong> {{ contract.penalty_rate }}%</div>
+        <div><strong>Loan Term:</strong> {{ contract.loan_term }} periods</div>
+        <div><strong>Cash Advance Allowed:</strong> {{ contract.cash_advance_allowed ? 'Yes' : 'No' }}</div>
+        <div><strong>CA Interest Rate Default:</strong> {{ contract.ca_interest_rate_default }}%</div>
+        <div><strong>CA Approval Mode:</strong> {{ contract.ca_approval_mode }}</div>
+        <div><strong>Exemption Allowed:</strong> {{ contract.exemption_allowed ? 'Yes' : 'No' }}</div>
+        <div><strong>Max Exemptions:</strong> {{ contract.max_exemptions }}</div>
+        <div *ngIf="contract.active_loan_count !== undefined"><strong>Active Loans:</strong> {{ contract.active_loan_count }}</div>
+    </div>
+</div>
+<div *ngIf="loading" class="flex justify-center p-8">
+    <i class="pi pi-spin pi-spinner text-4xl"></i>
+</div>

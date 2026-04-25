@@ -1,0 +1,66 @@
+<p-toast></p-toast>
+<div class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Payment Schedule</h2>
+        <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" (onClick)="onBack()"></p-button>
+    </div>
+    <p-table [value]="schedules" [loading]="loading" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>#</th>
+                <th>Due Date</th>
+                <th>Amount Due</th>
+                <th>CA Deducted</th>
+                <th>Adjusted Amount Due</th>
+                <th>Status</th>
+                <th>Exemption Reason</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-schedule>
+            <tr>
+                <td>{{ schedule.schedule_number }}</td>
+                <td>{{ schedule.due_date | date:'mediumDate' }}</td>
+                <td>{{ schedule.amount_due | number:'1.2-2' }}</td>
+                <td>{{ schedule.cash_advance_deducted | number:'1.2-2' }}</td>
+                <td>{{ schedule.adjusted_amount_due | number:'1.2-2' }}</td>
+                <td>
+                    <p-tag [value]="schedule.status" [severity]="getStatusSeverity(schedule.status)"></p-tag>
+                </td>
+                <td>{{ schedule.exemption_reason || '—' }}</td>
+                <td>
+                    <p-button label="Exempt" icon="pi pi-ban" [text]="true" severity="warn" [disabled]="isTerminal(schedule.status)" (onClick)="onExempt(schedule)"></p-button>
+                    <p-button label="Collect" icon="pi pi-wallet" [text]="true" [disabled]="isTerminal(schedule.status)" (onClick)="onCollect(schedule)"></p-button>
+                </td>
+            </tr>
+        </ng-template>
+        <!-- Summary row -->
+        <ng-template pTemplate="footer">
+            <tr class="summary-row">
+                <td colspan="8" class="p-0">
+                    <div class="summary-container">
+                        <div class="summary-item">
+                            <span class="summary-label">Total Amount Due:</span>
+                            <span class="summary-value">{{ totalAmountDue | number:'1.2-2' }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Collected:</span>
+                            <span class="summary-value text-green-600">{{ totalCollected | number:'1.2-2' }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Exempted:</span>
+                            <span class="summary-value text-blue-600">{{ totalExempted | number:'1.2-2' }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Outstanding:</span>
+                            <span class="summary-value text-orange-600">{{ totalOutstanding | number:'1.2-2' }}</span>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td colspan="8" class="text-center">No schedules found. Please provide a loan ID.</td></tr>
+        </ng-template>
+    </p-table>
+</div>

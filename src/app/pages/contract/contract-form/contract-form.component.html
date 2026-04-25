@@ -1,0 +1,70 @@
+<p-toast></p-toast>
+<div class="card">
+    <h2 class="text-xl font-semibold mb-4">{{ isEditMode ? 'Edit Contract' : 'Create Contract' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <p-fluid>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                    <label>Contract Name *</label>
+                    <input pInputText formControlName="name" placeholder="Contract name" />
+                    <small class="text-red-500" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Name is required.</small>
+                </div>
+                <div class="field">
+                    <label>Payment Frequency *</label>
+                    <p-select formControlName="payment_frequency" [options]="frequencyOptions" optionLabel="label" optionValue="value"></p-select>
+                </div>
+                <div class="field" *ngIf="isCustomFrequency">
+                    <label>Custom Interval (days) *</label>
+                    <p-inputnumber formControlName="custom_interval_days" [min]="1"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Interest Rate (%) *</label>
+                    <p-inputnumber formControlName="interest_rate" [minFractionDigits]="2" [maxFractionDigits]="4" suffix="%"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Remittance Rate (%) *</label>
+                    <p-inputnumber formControlName="remittance_rate" [minFractionDigits]="2" [maxFractionDigits]="4" suffix="%"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Commission Rate (%) *</label>
+                    <p-inputnumber formControlName="commission_rate" [minFractionDigits]="2" [maxFractionDigits]="4" suffix="%"></p-inputnumber>
+                </div>
+                <div class="col-span-2" *ngIf="hasRateSplitError">
+                    <small class="text-red-500">Remittance Rate + Commission Rate must equal Interest Rate.</small>
+                </div>
+                <div class="field">
+                    <label>Penalty Rate (%) *</label>
+                    <p-inputnumber formControlName="penalty_rate" [minFractionDigits]="2" [maxFractionDigits]="4" suffix="%"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Loan Term (periods) *</label>
+                    <p-inputnumber formControlName="loan_term" [min]="1"></p-inputnumber>
+                </div>
+                <div class="field flex items-center gap-2">
+                    <p-checkbox formControlName="cash_advance_allowed" [binary]="true" inputId="ca_allowed"></p-checkbox>
+                    <label for="ca_allowed">Cash Advance Allowed</label>
+                </div>
+                <div class="field">
+                    <label>CA Interest Rate Default (%)</label>
+                    <p-inputnumber formControlName="ca_interest_rate_default" [minFractionDigits]="2" [maxFractionDigits]="4" suffix="%"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>CA Approval Mode</label>
+                    <p-select formControlName="ca_approval_mode" [options]="approvalModeOptions" optionLabel="label" optionValue="value"></p-select>
+                </div>
+                <div class="field flex items-center gap-2">
+                    <p-checkbox formControlName="exemption_allowed" [binary]="true" inputId="exempt_allowed"></p-checkbox>
+                    <label for="exempt_allowed">Exemption Allowed</label>
+                </div>
+                <div class="field">
+                    <label>Max Exemptions</label>
+                    <p-inputnumber formControlName="max_exemptions" [min]="0"></p-inputnumber>
+                </div>
+            </div>
+        </p-fluid>
+        <div class="flex gap-2 mt-4">
+            <p-button type="submit" label="Save" icon="pi pi-check" [loading]="loading" [disabled]="form.invalid"></p-button>
+            <p-button type="button" label="Cancel" icon="pi pi-times" severity="secondary" (onClick)="onCancel()"></p-button>
+        </div>
+    </form>
+</div>

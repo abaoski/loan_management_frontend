@@ -1,0 +1,37 @@
+<p-toast></p-toast>
+<div *ngIf="borrower" class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">{{ borrower.full_name }}</h2>
+        <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" (onClick)="onBack()"></p-button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div><strong>Contact:</strong> {{ borrower.contact }}</div>
+        <div><strong>Address:</strong> {{ borrower.address }}</div>
+        <div><strong>Gov ID Type:</strong> {{ borrower.gov_id_type }}</div>
+        <div><strong>Gov ID Number:</strong> {{ borrower.gov_id_number }}</div>
+        <div><strong>Assigned Staff:</strong> {{ borrower.assigned_staff_name || '— Direct —' }}</div>
+        <div><strong>Status:</strong> <p-tag [value]="borrower.status" [severity]="getStatusSeverity(borrower.status)" class="ml-2"></p-tag></div>
+    </div>
+    <h3 class="text-lg font-semibold mb-2">Associated Loans</h3>
+    <p-table [value]="loans" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Loan ID</th>
+                <th>Principal</th>
+                <th>Status</th>
+                <th>Start Date</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-loan>
+            <tr>
+                <td>{{ loan.id }}</td>
+                <td>{{ loan.principal | number:'1.2-2' }}</td>
+                <td>{{ loan.status }}</td>
+                <td>{{ loan.start_date | date:'mediumDate' }}</td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td colspan="4" class="text-center">No loans found.</td></tr>
+        </ng-template>
+    </p-table>
+</div>

@@ -1,0 +1,40 @@
+<p-toast></p-toast>
+<div class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Staff Management</h2>
+        <p-button label="Create Staff" icon="pi pi-plus" (onClick)="onCreateStaff()"></p-button>
+    </div>
+    <p-table [value]="staffList" [loading]="loading" [paginator]="true" [rows]="10" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Budget Allocated</th>
+                <th>Budget Used</th>
+                <th>Budget Remaining</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-staff>
+            <tr>
+                <td>{{ staff.name }}</td>
+                <td>{{ staff.contact }}</td>
+                <td>{{ staff.budget_allocated | number:'1.2-2' }}</td>
+                <td>{{ staff.budget_used | number:'1.2-2' }}</td>
+                <td>{{ staff.budget_remaining | number:'1.2-2' }}</td>
+                <td><p-tag [value]="staff.status" [severity]="getStatusSeverity(staff.status)"></p-tag></td>
+                <td>
+                    <p-button icon="pi pi-eye" [text]="true" pTooltip="View" (onClick)="onViewDetail(staff)"></p-button>
+                    <p-button icon="pi pi-pencil" [text]="true" pTooltip="Edit" (onClick)="onEditStaff(staff)"></p-button>
+                    <p-button icon="pi pi-dollar" [text]="true" pTooltip="Adjust Budget" (onClick)="onAdjustBudget(staff)"></p-button>
+                    <p-button icon="pi pi-ban" [text]="true" severity="warn" pTooltip="Suspend" *ngIf="staff.status === 'Active'" (onClick)="onSuspend(staff)"></p-button>
+                    <p-button icon="pi pi-check-circle" [text]="true" severity="success" pTooltip="Reactivate" *ngIf="staff.status === 'Suspended'" (onClick)="onReactivate(staff)"></p-button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td colspan="7" class="text-center">No staff found.</td></tr>
+        </ng-template>
+    </p-table>
+</div>

@@ -1,0 +1,35 @@
+<p-toast></p-toast>
+<div class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Borrower Management</h2>
+        <p-button label="Register Borrower" icon="pi pi-plus" (onClick)="onCreateBorrower()"></p-button>
+    </div>
+    <p-table [value]="borrowers" [loading]="loading" [paginator]="true" [rows]="10" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Full Name</th>
+                <th>Contact</th>
+                <th *ngIf="isMainLendor">Assigned Staff</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-borrower>
+            <tr>
+                <td>{{ borrower.full_name }}</td>
+                <td>{{ borrower.contact }}</td>
+                <td *ngIf="isMainLendor">{{ borrower.assigned_staff_name || '—' }}</td>
+                <td><p-tag [value]="borrower.status" [severity]="getStatusSeverity(borrower.status)"></p-tag></td>
+                <td>
+                    <p-button icon="pi pi-eye" [text]="true" pTooltip="View" (onClick)="onViewDetail(borrower)"></p-button>
+                    <p-button icon="pi pi-pencil" [text]="true" pTooltip="Edit" (onClick)="onEditBorrower(borrower)"></p-button>
+                    <p-button icon="pi pi-ban" [text]="true" severity="danger" pTooltip="Blacklist" *ngIf="isMainLendor && borrower.status !== 'Blacklisted'" (onClick)="onBlacklist(borrower)"></p-button>
+                    <p-button icon="pi pi-users" [text]="true" pTooltip="Reassign" *ngIf="isMainLendor" (onClick)="onReassign(borrower)"></p-button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td [attr.colspan]="isMainLendor ? 5 : 4" class="text-center">No borrowers found.</td></tr>
+        </ng-template>
+    </p-table>
+</div>

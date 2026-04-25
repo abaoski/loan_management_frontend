@@ -1,0 +1,36 @@
+<p-toast></p-toast>
+<div class="card">
+    <h2 class="text-xl font-semibold mb-4">{{ isEditMode ? 'Edit User' : 'Create User' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <p-fluid>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                    <label>Name *</label>
+                    <input pInputText formControlName="name" placeholder="Full name" />
+                    <small class="text-red-500" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Name is required.</small>
+                </div>
+                <div class="field">
+                    <label>Username *</label>
+                    <input pInputText formControlName="username" placeholder="Username" />
+                    <small class="text-red-500" *ngIf="form.get('username')?.invalid && form.get('username')?.touched">Username is required.</small>
+                </div>
+                <div class="field" *ngIf="!isEditMode">
+                    <label>Password *</label>
+                    <p-password formControlName="password" [feedback]="false" [toggleMask]="true"></p-password>
+                </div>
+                <div class="field">
+                    <label>Role *</label>
+                    <p-select formControlName="role" [options]="roleOptions" optionLabel="label" optionValue="value"></p-select>
+                </div>
+                <div class="field">
+                    <label>Status *</label>
+                    <p-select formControlName="status" [options]="statusOptions" optionLabel="label" optionValue="value"></p-select>
+                </div>
+            </div>
+        </p-fluid>
+        <div class="flex gap-2 mt-4">
+            <p-button type="submit" label="Save" icon="pi pi-check" [loading]="loading"></p-button>
+            <p-button type="button" label="Cancel" icon="pi pi-times" severity="secondary" (onClick)="onCancel()"></p-button>
+        </div>
+    </form>
+</div>

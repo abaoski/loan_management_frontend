@@ -1,0 +1,40 @@
+<p-toast></p-toast>
+<div class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Contract Management</h2>
+        <p-button label="Create Contract" icon="pi pi-plus" (onClick)="onCreateContract()"></p-button>
+    </div>
+    <p-table [value]="contracts" [loading]="loading" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10,25,50]" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Name</th>
+                <th>Frequency</th>
+                <th>Interest Rate</th>
+                <th>Remittance Rate</th>
+                <th>Commission Rate</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-contract>
+            <tr [class.opacity-60]="contract.status === 'Archived'">
+                <td>{{ contract.name }}</td>
+                <td>{{ contract.payment_frequency }}</td>
+                <td>{{ contract.interest_rate }}%</td>
+                <td>{{ contract.remittance_rate }}%</td>
+                <td>{{ contract.commission_rate }}%</td>
+                <td>
+                    <p-tag [value]="contract.status" [severity]="getStatusSeverity(contract.status)"></p-tag>
+                </td>
+                <td>
+                    <p-button icon="pi pi-eye" [text]="true" pTooltip="View" (onClick)="onViewDetail(contract)"></p-button>
+                    <p-button icon="pi pi-pencil" [text]="true" pTooltip="Edit" [disabled]="contract.status === 'Archived'" (onClick)="onEditContract(contract)"></p-button>
+                    <p-button icon="pi pi-ban" [text]="true" severity="warn" pTooltip="Archive" [disabled]="contract.status === 'Archived'" (onClick)="onArchive(contract)"></p-button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td colspan="7" class="text-center">No contracts found.</td></tr>
+        </ng-template>
+    </p-table>
+</div>

@@ -1,0 +1,68 @@
+<div class="card">
+    <div class="flex justify-content-between align-items-center mb-4">
+        <h3 class="m-0">Staff Earnings & Commission</h3>
+        <p-button 
+            *ngIf="isMainLendor"
+            label="New Earnings Period" 
+            icon="pi pi-plus" 
+            (onClick)="onCreateEarningsPeriod()">
+        </p-button>
+    </div>
+
+    <p-table 
+        [value]="earnings" 
+        [loading]="loading"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        styleClass="p-datatable-gridlines"
+        responsiveLayout="scroll">
+        
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Period</th>
+                <th *ngIf="isMainLendor">Staff Name</th>
+                <th>Gross Amount</th>
+                <th>Deductions</th>
+                <th>Net Amount</th>
+                <th>Remittance Due</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="body" let-earning>
+            <tr>
+                <td>{{ formatDate(earning.period_start) }} - {{ formatDate(earning.period_end) }}</td>
+                <td *ngIf="isMainLendor">{{ earning.staff_name }}</td>
+                <td>{{ earning.gross_amount | currency }}</td>
+                <td>{{ earning.deductions | currency }}</td>
+                <td>{{ earning.net_amount | currency }}</td>
+                <td>{{ earning.remittance_due | currency }}</td>
+                <td>
+                    <p-tag [value]="earning.status" [severity]="getStatusSeverity(earning.status)"></p-tag>
+                </td>
+                <td>
+                    <p-button 
+                        icon="pi pi-eye" 
+                        [rounded]="true" 
+                        [text]="true"
+                        severity="info"
+                        pTooltip="View Details"
+                        (onClick)="onViewDetails(earning)">
+                    </p-button>
+                </td>
+            </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td [attr.colspan]="isMainLendor ? 8 : 7" class="text-center">No earnings periods found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-toast></p-toast>

@@ -1,0 +1,34 @@
+<p-toast></p-toast>
+<div class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">User Account Management</h2>
+        <p-button label="Create User" icon="pi pi-plus" (onClick)="onCreateUser()"></p-button>
+    </div>
+    <p-table [value]="users" [loading]="loading" [paginator]="true" [rows]="10" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-user>
+            <tr>
+                <td>{{ user.name }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.role }}</td>
+                <td><p-tag [value]="user.status" [severity]="getStatusSeverity(user.status)"></p-tag></td>
+                <td>
+                    <p-button icon="pi pi-pencil" [text]="true" pTooltip="Edit" (onClick)="onEditUser(user)"></p-button>
+                    <p-button icon="pi pi-ban" [text]="true" severity="warn" pTooltip="Suspend" *ngIf="user.status === 'Active'" (onClick)="onSuspend(user)"></p-button>
+                    <p-button icon="pi pi-check-circle" [text]="true" severity="success" pTooltip="Reactivate" *ngIf="user.status === 'Suspended'" (onClick)="onReactivate(user)"></p-button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td colspan="5" class="text-center">No users found.</td></tr>
+        </ng-template>
+    </p-table>
+</div>

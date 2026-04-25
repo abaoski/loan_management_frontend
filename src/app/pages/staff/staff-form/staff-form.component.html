@@ -1,0 +1,36 @@
+<p-toast></p-toast>
+<div class="card">
+    <h2 class="text-xl font-semibold mb-4">{{ isEditMode ? 'Edit Staff' : 'Create Staff' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <p-fluid>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                    <label>Name *</label>
+                    <input pInputText formControlName="name" />
+                    <small class="text-red-500" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Name is required.</small>
+                </div>
+                <div class="field">
+                    <label>Email *</label>
+                    <input pInputText formControlName="email" type="email" />
+                    <small class="text-red-500" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">Valid email is required.</small>
+                </div>
+                <div class="field">
+                    <label>Contact *</label>
+                    <input pInputText formControlName="contact" />
+                </div>
+                <div class="field">
+                    <label>Budget Allocation *</label>
+                    <p-inputnumber formControlName="budget_allocated" [minFractionDigits]="2" [min]="0"></p-inputnumber>
+                </div>
+                <div class="field">
+                    <label>Default Contract</label>
+                    <p-select formControlName="default_contract_id" [options]="contracts" optionLabel="label" optionValue="value" placeholder="Select contract (optional)"></p-select>
+                </div>
+            </div>
+        </p-fluid>
+        <div class="flex gap-2 mt-4">
+            <p-button type="submit" label="Save" icon="pi pi-check" [loading]="loading"></p-button>
+            <p-button type="button" label="Cancel" icon="pi pi-times" severity="secondary" (onClick)="onCancel()"></p-button>
+        </div>
+    </form>
+</div>

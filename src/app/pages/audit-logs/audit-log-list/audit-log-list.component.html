@@ -1,0 +1,130 @@
+<p-toast></p-toast>
+<div class="card">
+    <h3 class="text-2xl font-semibold mb-4">Audit Logs</h3>
+    
+    <!-- Filters -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+        <div class="field">
+            <label>Date Range</label>
+            <p-calendar 
+                [(ngModel)]="dateRange"
+                selectionMode="range"
+                dateFormat="yy-mm-dd"
+                [showIcon]="true"
+                (onSelect)="onFilterChange()"
+                styleClass="w-full">
+            </p-calendar>
+        </div>
+        
+        <div class="field">
+            <label>Action Type</label>
+            <p-dropdown 
+                [(ngModel)]="selectedActionType"
+                [options]="actionTypeOptions"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="All"
+                (onChange)="onFilterChange()"
+                styleClass="w-full">
+            </p-dropdown>
+        </div>
+        
+        <div class="field flex align-items-end">
+            <p-button 
+                label="Clear Filters" 
+                icon="pi pi-filter-slash" 
+                severity="secondary"
+                (onClick)="onClearFilters()">
+            </p-button>
+        </div>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <p-table 
+        [value]="auditLogs" 
+        [loading]="loading"
+        [paginator]="true"
+        [rows]="rows"
+        [totalRecords]="totalRecords"
+        [lazy]="true"
+        (onLazyLoad)="onPageChange($event)"
+        [first]="first"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        styleClass="p-datatable-gridlines"
+        responsiveLayout="scroll"
+        dataKey="id"
+        [expandedRowKeys]="expandedRows">
+        
+        <ng-template pTemplate="header">
+            <tr>
+                <th style="width: 3rem"></th>
+                <th>Action Type</th>
+                <th>Entity Affected</th>
+                <th>Description</th>
+                <th>Performed By</th>
+                <th>Timestamp</th>
+            </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="body" let-log let-expanded="expanded">
+            <tr>
+                <td>
+                    <p-button 
+                        type="button" 
+                        [pRowToggler]="log" 
+                        [text]="true" 
+                        [rounded]="true" 
+                        [plain]="true"
+                        [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'">
+                    </p-button>
+                </td>
+                <td>
+                    <p-tag [value]="log.action_type" [severity]="getActionSeverity(log.action_type)"></p-tag>
+                </td>
+                <td>{{ log.entity_type }}</td>
+                <td>{{ log.description }}</td>
+                <td>{{ log.performed_by_name }}</td>
+                <td>{{ formatDate(log.timestamp) }}</td>
+            </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="rowexpansion" let-log>
+            <tr>
+                <td colspan="6">
+                    <div class="p-4">
+                        <h5 class="font-semibold mb-3">Full Details</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <span class="font-semibold">Entity ID:</span> {{ log.entity_id }}
+                            </div>
+                            <div>
+                                <span class="font-semibold">Action Type:</span> {{ log.action_type }}
+                            </div>
+                            <div>
+                                <span class="font-semibold">Entity Type:</span> {{ log.entity_type }}
+                            </div>
+                            <div>
+                                <span class="font-semibold">Performed By:</span> {{ log.performed_by_name }} ({{ log.performed_by_id }})
+                            </div>
+                            <div class="col-span-2">
+                                <span class="font-semibold">Description:</span> {{ log.description }}
+                            </div>
+                            <div class="col-span-2" *ngIf="log.metadata">
+                                <span class="font-semibold">Metadata:</span>
+                                <pre class="mt-2 p-3 bg-gray-100 rounded text-sm">{{ log.metadata | json }}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="6" class="text-center">No audit logs found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

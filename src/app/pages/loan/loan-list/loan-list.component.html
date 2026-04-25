@@ -1,0 +1,36 @@
+<p-toast></p-toast>
+<div class="card">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Loan Management</h2>
+        <p-button label="Create Loan" icon="pi pi-plus" (onClick)="onCreateLoan()"></p-button>
+    </div>
+    <p-table [value]="loans" [loading]="loading" [paginator]="true" [rows]="10" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Borrower</th>
+                <th>Contract</th>
+                <th>Principal</th>
+                <th>Total Expected</th>
+                <th *ngIf="isMainLendor">Staff</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-loan>
+            <tr>
+                <td>{{ loan.borrower_name }}</td>
+                <td>{{ loan.contract_name }}</td>
+                <td>{{ loan.principal | number:'1.2-2' }}</td>
+                <td>{{ loan.total_expected | number:'1.2-2' }}</td>
+                <td *ngIf="isMainLendor">{{ loan.staff_name || '—' }}</td>
+                <td><p-tag [value]="loan.status" [severity]="getStatusSeverity(loan.status)"></p-tag></td>
+                <td>
+                    <p-button icon="pi pi-eye" [text]="true" pTooltip="View" (onClick)="onViewDetail(loan)"></p-button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td [attr.colspan]="isMainLendor ? 7 : 6" class="text-center">No loans found.</td></tr>
+        </ng-template>
+    </p-table>
+</div>

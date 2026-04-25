@@ -1,0 +1,19 @@
+:host {
+    display: block;
+}
+
+.field {
+    margin-bottom: 1rem;
+
+    label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    small {
+        display: block;
+        margin-top: 0.25rem;
+    }
+}
